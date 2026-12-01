@@ -22,7 +22,7 @@ export interface GoogleUser { sub: string; email: string; name: string }
 /** Who owns this Google access token (Google checks it), or null if it isn't valid / has no verified email. */
 export async function googleUser(token: string, fetcher: typeof fetch = fetch): Promise<GoogleUser | null> {
   if (!token || token.length > 4096) return null;
-  const r = await fetcher('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: `Bearer ${token}` } });
+  const r = await fetcher('https://www.googleapis.com/oauth2/v3/userinfo', { headers: { Authorization: `Bearer ${token}` } });
   if (!r.ok) return null;
   const d = (await r.json().catch(() => ({}))) as { sub?: unknown; email?: unknown; email_verified?: unknown; name?: unknown };
   const sub = typeof d.sub === 'string' ? d.sub : '';

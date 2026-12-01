@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const acct = require('../.build/athkari-account.js');
 
 const fakeFetch = (status, body) => async (url, opts) => {
-  assert.equal(url, 'https://openidconnect.googleapis.com/v1/userinfo');
+  assert.equal(url, 'https://www.googleapis.com/oauth2/v3/userinfo');
   assert.equal(opts.headers.Authorization, 'Bearer tok');
   return { ok: status === 200, status, json: async () => body };
 };
