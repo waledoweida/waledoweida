@@ -12,7 +12,7 @@
     star: "⭐ نجمة", travel: "✈️ سفر", food: "🍽️ طعام", home: "🏠 منزل", alarm: "⏰ استيقاظ", spa: "🌿 كرب",
     shield: "🛡️ رقية", water: "💧 وضوء", book: "📖 كتاب" };
   const TITLES = { overview: "نظرة عامة", notify: "الإشعارات", home: "الرئيسية والبانر", campaigns: "حملات المناسبات",
-    adhkar: "الأذكار", usage: "استخدام التطبيق", play: "جوجل بلاي", ded: "صدقة جارية", khatmas: "الختمات الجماعية", asma: "الأسماء الحسنى", update: "تحديث التطبيق" };
+    adhkar: "الأذكار", usage: "استخدام التطبيق", play: "جوجل بلاي", ded: "صدقة جارية", khatmas: "الختمات الجماعية", accounts: "الحسابات", asma: "الأسماء الحسنى", update: "تحديث التطبيق" };
   // نفس الحملات اللي في التطبيق (lib/content/campaigns.dart)
   const CAMPAIGNS = [
     { id: "eid_fitr", title: "عيد فطر مبارك", emoji: "🎉", when: "1–3 شوال", sub: "تقبّل الله منا ومنكم صالح الأعمال، وكل عام وأنتم بخير", colors: ["#7B2D26", "#C9A227"] },
@@ -818,6 +818,28 @@
       try { await delDoc("khatmas", b.dataset.kdel); toast("اتحذفت"); await loaders.khatmas(); } catch (e) { fail(e); }
     });
   };
+
+  // ───────── الحسابات (accounts/ من api/athkari-account: اللي سجّلوا بجوجل في التطبيق) ─────────
+  let accounts = [];
+  function drawAccounts() {
+    const q = ($("acSearch").value || "").trim().toLowerCase();
+    const list = q ? accounts.filter(a => (a.name + " " + a.email).toLowerCase().includes(q)) : accounts;
+    $("acCount").textContent = `${accounts.length.toLocaleString("ar-EG")} حساب`;
+    $("acList").innerHTML = list.map(a => `<div class="rowline"><div class="who"><b>${esc(a.name || "—")}</b>
+        <span dir="ltr">${esc(a.email)}</span>
+        <span dir="rtl">أول تسجيل ${a.firstAt ? esc(fmtTime(a.firstAt)) : "—"} • آخر مرة ${a.lastAt ? esc(fmtTime(a.lastAt)) : "—"}${a.version ? " • نسخة " + esc(a.version) : ""}</span></div>
+        <button type="button" class="btn btn-danger small" data-adel="${esc(a.id)}">حذف</button></div>`).join("")
+      || `<div class="empty">${q ? "مفيش نتايج." : "لسه محدش سجّل بحساب جوجل من نسخة 2.4."}</div>`;
+    document.querySelectorAll("[data-adel]").forEach(b => b.onclick = async () => {
+      if (!(await confirmBox("تحذف بيانات الحساب ده من السيرفر؟"))) return;
+      try { await delDoc("accounts", b.dataset.adel); toast("اتحذف"); await loaders.accounts(); } catch (e) { fail(e); }
+    });
+  }
+  loaders.accounts = async () => {
+    accounts = (await listAll("accounts")).sort((a, b) => (b.lastAt || 0) - (a.lastAt || 0));
+    drawAccounts();
+  };
+  $("acSearch").addEventListener("input", drawAccounts);
 
   // ───────── الأسماء الحسنى ─────────
   loaders.asma = async () => {
