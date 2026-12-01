@@ -42,6 +42,7 @@
       <button type="button" data-tab="adhkar">📿 الأذكار</button>
       <button type="button" data-tab="ded">🕊️ صدقة جارية</button>
       <button type="button" data-tab="khatmas">🤝 الختمات الجماعية</button>
+      <button type="button" data-tab="accounts">👤 الحسابات</button>
       <button type="button" data-tab="asma">✨ الأسماء الحسنى</button>
       <button type="button" data-tab="update">⬆️ تحديث التطبيق</button>
     </nav>
@@ -326,6 +327,16 @@
     </section>
 
     <!-- الأسماء الحسنى -->
+    <section class="tab hidden" id="tab-accounts">
+      <div class="card">
+        <div class="toolbar"><h2>👤 اللي سجّلوا بحساب جوجل</h2><span class="hint" id="acCount">—</span></div>
+        <p class="hint">الاسم والإيميل بيوصلوا هنا بس لما المستخدم يسجّل دخول بجوجل في التطبيق (من نسخة 2.4). الغرض: تتأكد إن اللي بيتواصل معاك مستخدم فعلًا، وللتطوير. ممنوع مشاركتهم أو استخدامهم في رسايل أو إعلانات (ده المكتوب في سياسة الخصوصية). لو المستخدم سجّل خروج أو طلب حذف بياناته من التطبيق بيتشال من هنا لوحده.</p>
+        <label for="acSearch">بحث بالاسم أو الإيميل</label>
+        <input type="text" id="acSearch" dir="auto" placeholder="مثال: gmail.com أو أحمد">
+        <div id="acList"></div>
+      </div>
+    </section>
+
     <section class="tab hidden" id="tab-asma">
       <div class="card">
         <div class="toolbar"><h2>أسماء الله الحسنى</h2><button type="button" class="btn btn-gold hidden" id="importAsma">استيراد الأسماء ومعانيها</button></div>
