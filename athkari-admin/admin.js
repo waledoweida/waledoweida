@@ -190,7 +190,8 @@
       (r || []).forEach(x => { if (x.document) { const v = dec(x.document.fields?.version) || "؟"; counts[v] = (counts[v] || 0) + 1; } });
       const total = Object.values(counts).reduce((s, n) => s + n, 0) || 1;
       const rows = Object.entries(counts).sort((x, y) => y[1] - x[1]).slice(0, 6);
-      $("versions").innerHTML = rows.map(([v, n]) => `<div class="vrow"><span dir="ltr">${esc(v)}</span><span class="vbar"><i style="width:${Math.round(n * 100 / total)}%"></i></span><span>${n}</span></div>`).join("")
+      const sample = (r || []).length >= 5000 ? `<span class="hint">عيّنة من 5,000 موبايل (النسب صح، والأعداد تقريبية)</span>` : "";
+      $("versions").innerHTML = sample + rows.map(([v, n]) => `<div class="vrow"><span dir="ltr">${esc(v)}</span><span class="vbar"><i style="width:${Math.round(n * 100 / total)}%"></i></span><span>${n}</span></div>`).join("")
         || `<span class="hint">لسه مفيش بيانات</span>`;
     } catch { $("versions").innerHTML = `<span class="hint">—</span>`; }
   };
@@ -198,15 +199,40 @@
   // ───────── استخدام التطبيق (usage/ من analytics.dart في التطبيق) ─────────
   const RECITERS = { alafasy: "مشاري العفاسي", husary: "محمود خليل الحصري", minshawi: "محمد صديق المنشاوي",
     abdulbasit: "عبد الباسط عبد الصمد", maher: "ماهر المعيقلي", sudais: "عبد الرحمن السديس", shuraym: "سعود الشريم",
-    ghamdi: "سعد الغامدي", dossari: "ياسر الدوسري", hudhaify: "علي الحذيفي", qatami: "ناصر القطامي", abdulbasit_mj: "عبد الباسط (مجوّد)" };
-  const FEATURES = { quran: "المصحف", daily_wird: "ورد اليوم", khatma: "الختمة الجماعية", qibla: "القبلة", quran_wird: "الورد القرآني",
+    ghamdi: "سعد الغامدي", dossari: "ياسر الدوسري", hudhaify: "علي الحذيفي", qatami: "ناصر القطامي", abdulbasit_mj: "عبد الباسط (مجوّد)",
+    minshawi_kids: "المنشاوي مع الأطفال", husary_muallim: "الحصري المعلّم" };
+  const FEATURES = { quran: "المصحف", daily_wird: "ورد اليوم", khatma: "الختمات الجماعية", qibla: "القبلة", quran_wird: "الورد القرآني",
     asma: "الأسماء الحسنى", calendar: "التقويم", stats: "إحصائياتي", search: "البحث", learn_prayer: "تعليم الصلاة",
     customize: "رتّب أذكارك", share_dhikr_image: "مشاركة ذكر كصورة", share_ayah_image: "مشاركة آية كصورة",
     tafsir_saadi: "تحميل تفسير السعدي", tafsir_ibnkathir: "تحميل تفسير ابن كثير", tafsir_jalalayn: "تحميل تفسير الجلالين",
-    hifz_home: "تحفيظ القرآن", hifz_plan: "خطتي وأهدافي", hifz_stats: "إحصائيات الحفظ", dhikr_memorize: "احفظ الذكر",
-    tab_home: "تاب الرئيسية", tab_prayer: "تاب الصلاة", tab_favorites: "تاب المفضلة", tab_tasbeeh: "تاب السبحة", tab_settings: "تاب الإعدادات" };
+    hifz: "تحفيظ القرآن (من الرئيسية)", hifz_home: "تحفيظ القرآن", hifz_plan: "خطتي وأهدافي", hifz_stats: "إحصائيات الحفظ",
+    hifz_test_mode: "وضع الاختبار في المصحف", "hifz_recite_*": "تسميع على المصحف", talqeen: "التلقين",
+    dhikr_memorize: "احفظ الذكر", "auto_plan_*": "خطة حفظ أوتوماتيك", kids: "ركن الأطفال",
+    tab_home: "تاب الرئيسية", tab_prayer: "تاب الصلاة", tab_quran: "تاب المصحف", tab_favorites: "تاب المفضلة",
+    tab_tasbeeh: "تاب السبحة", tab_settings: "تاب الإعدادات",
+    account: "حساب جوجل (فتح)", google_signin: "تسجيل دخول بجوجل", drive_restored: "استرجاع من درايف",
+    family: "العيلة", favorites: "المفضلة", hajj_umrah: "دليل العمرة والحج", special_prayers: "صلوات خاصة",
+    listening_khatma: "ختمة بالاستماع", memorize: "تحفيظ (القديم)", nawawi: "الأربعين النووية", prayer_log: "متابعة الصلوات",
+    prayer_log_notif: "«صلّيت ✓» من الإشعار", qada_done: "قضاء صلاة فايتة", prayer_settings: "إعدادات الصلاة",
+    public_khatma: "الختمة العامة", public_khatma_take: "أخد جزء في الختمة العامة", quick_tile: "زرار الإعدادات السريعة (صفحته)",
+    qs_add: "إضافة زرار الإعدادات السريعة", "qs_*": "استخدام زرار الإعدادات السريعة", reliability: "ضمان وصول الأذان",
+    review_schedule: "جدول المراجعة", ruqyah_audio: "الرقية بالصوت", sadaqa: "صدقة جارية (صور)", sleep_mode: "وضع النوم",
+    tajweed_lessons: "دروس التجويد", transfer: "نقل البيانات (صفحته)", transfer_code_make: "نقل بالكود",
+    transfer_file_make: "نقل بالملف", transfer_restored: "استرجاع بيانات منقولة", voice_tasbeeh: "التسبيح بالصوت",
+    voice_search: "البحث بالصوت في القرآن", widgets: "صفحة الويدجتات", widget_tip: "كارت «ضيف الويدجت»",
+    widget_tip_pin: "إضافة ويدجت من الكارت", "pin_*": "إضافة ويدجت", downloads: "تحميل التلاوات",
+    travel_detected: "اكتشاف سفر", travel_rulings: "أحكام السفر", travel_dua: "دعاء السفر", travel_return_dua: "دعاء الرجوع",
+    "video_*": "فيديوهات الصلاة", "share_img_*": "صورة صدقة جارية", share_test_result: "مشاركة نتيجة اختبار",
+    badge_share: "مشاركة وسام", rate_settings: "تقييم من الإعدادات", "review_*": "طلب التقييم",
+    "shortcut_*": "اختصارات أيقونة التطبيق", learn_narration: "شرح الصلاة بالصوت" };
   const notifLabel = k => {
     if (k === "prayer") return "الأذان والصلاة";
+    if (k === "khatma_*") return "الختمات الجماعية";
+    if (k === "hifz") return "مراجعة الحفظ";
+    if (k === "prayer_log") return "«صلّيت؟»";
+    if (k === "public_khatma") return "الختمة العامة";
+    if (k === "stats") return "التقرير الأسبوعي";
+    if (k === "test_ok") return "تجربة الإشعارات";
     if (k === "other") return "إشعارات أخرى";
     if (k.startsWith("cat_")) return "فتح " + catTitle(k.slice(4));
     if (k.startsWith("btn_done_")) return "زرار «قرأتها ✓» — " + catTitle(k.slice(9));
@@ -271,16 +297,16 @@
     bars("uCat", sum("cat"), catTitle);
     const feat = sum("feat");
     const voice = {}, plain = {};
-    Object.entries(feat).forEach(([k, n]) => { if (k.startsWith("voice_")) voice[k.slice(6)] = n; else plain[k] = n; });
-    bars("uFeat", plain, k => FEATURES[k] || k, 12);
+    Object.entries(feat).forEach(([k, n]) => { if (k.startsWith("voice_") && k !== "voice_search" && k !== "voice_tasbeeh") voice[k.slice(6)] = n; else plain[k] = n; });
+    bars("uFeat", window.athkariAnalytics.groupKeys(plain), k => FEATURES[k] || k, 20);
     voiceQuality(voice);
     bars("uRec", sum("rec"), k => RECITERS[k] || k);
-    bars("uNotif", sum("notif"), notifLabel);
+    bars("uNotif", window.athkariAnalytics.groupKeys(sum("notif")), notifLabel);
     const perDay = {};
     docs.forEach(d => { perDay[d.d] = (perDay[d.d] || 0) + 1; });
     const days = Object.keys(perDay).sort().reverse().slice(0, 30);
     const topDay = Math.max(1, ...Object.values(perDay));
-    $("uDays").innerHTML = days.map(k => `<div class="urow"><span dir="ltr">${esc(k)}</span><span class="vbar"><i style="width:${Math.round(perDay[k] * 100 / topDay)}%"></i></span><span>${perDay[k]}</span></div>`).join("")
+    $("uDays").innerHTML = days.map(k => `<div class="urow"><span dir="ltr">${esc(k)}${k === to ? ` <small class="hint">لسه بيكمل</small>` : ""}</span><span class="vbar"><i style="width:${Math.round(perDay[k] * 100 / topDay)}%"></i></span><span>${perDay[k]}</span></div>`).join("")
       || `<span class="hint">لسه مفيش بيانات</span>`;
   };
   // ───────── التحليلات الدقيقة (الحسابات في athkariAnalytics تحت، ومعاها اختبارات) ─────────
@@ -298,10 +324,11 @@
     $("aUpd").textContent = fmtNum(a.updates);
     $("aOpens").textContent = a.opensPerDevDay ? a.opensPerDevDay.toLocaleString("ar-EG", { maximumFractionDigits: 1 }) : "—";
     $("aTime").textContent = fmtDur(a.secPerDevDay);
-    $("aDau").textContent = fmtNum(a.dau); $("aWau").textContent = fmtNum(a.wau); $("aMau").textContent = fmtNum(a.mau);
+    $("aDau").textContent = fmtNum(a.dauAvg); $("aWau").textContent = fmtNum(a.wau); $("aMau").textContent = fmtNum(a.mau);
     $("aSess").textContent = fmtDur(a.secPerSession);
     const ret = [["بعد يوم", a.ret.d1], ["بعد أسبوع", a.ret.d7], ["بعد شهر", a.ret.d30]];
-    $("aRet").innerHTML = ret.map(([k, x]) => x.cohort
+    // أقل من 10 موبايلات: النسبة مالهاش معنى لسه (1 من 1 = 100٪)
+    $("aRet").innerHTML = ret.map(([k, x]) => x.cohort >= 10
       ? `<div class="urow"><span>${k}</span><span class="vbar"><i style="width:${Math.max(3, Math.round(x.rate * 100))}%"></i></span><span>${Math.round(x.rate * 100)}٪ <small>(${x.back}/${x.cohort})</small></span></div>`
       : `<div class="urow"><span>${k}</span><span class="hint">لسه بدري</span><span></span></div>`).join("");
     const hours = {}; for (let h = 0; h < 24; h++) { const k = "h" + String(h).padStart(2, "0"); hours[k] = a.hours[k] || 0; }
@@ -313,6 +340,7 @@
     bars("aSrc", a.sources, k => k === "play" ? "جوجل بلاي" : "مكان تاني (الموقع / مشاركة)");
     bars("aBrand", a.brands, k => k);
     bars("aAndroid", a.android, k => "أندرويد " + (ANDROID[k] || k));
+    bars("aVer", a.versions, k => "نسخة " + k);
   }
 
   // ───────── الأخطاء (crashes/ من crash_report.dart) ─────────
