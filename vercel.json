@@ -1151,5 +1151,11 @@
       "destination": "https://play.google.com/store/apps/details?id=com.athkari.athkari",
       "permanent": false
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/logout",
+      "destination": "/api/login?logout=1"
+    }
   ]
 }
