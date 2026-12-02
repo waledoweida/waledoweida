@@ -93,7 +93,7 @@
     <!-- جوجل بلاي -->
     <section class="tab hidden" id="tab-play">
       <div class="tiles">
-        <div class="tile"><b id="gpUsers">—</b><span>كل التثبيتات (مستخدمين)</span></div>
+        <div class="tile"><b id="gpUsers">—</b><span>كل التثبيتات من أول النشر</span></div>
         <div class="tile"><b id="gpActive">—</b><span>الأجهزة اللي عليها التطبيق</span></div>
         <div class="tile"><b id="gp7">—</b><span>تثبيت جديد آخر 7 أيام</span></div>
         <div class="tile"><b id="gpRating">—</b><span>متوسط التقييم</span></div>
@@ -143,7 +143,7 @@
         <div class="tile"><b id="aTime">—</b><span>مدة الاستخدام في اليوم (متوسط للموبايل)</span></div>
       </div>
       <div class="tiles">
-        <div class="tile"><b id="aDau">—</b><span>نشطين امبارح</span></div>
+        <div class="tile"><b id="aDau">—</b><span>نشطين في اليوم (متوسط آخر أسبوع كامل)</span></div>
         <div class="tile"><b id="aWau">—</b><span>نشطين آخر 7 أيام</span></div>
         <div class="tile"><b id="aMau">—</b><span>نشطين آخر 30 يوم</span></div>
         <div class="tile"><b id="aSess">—</b><span>متوسط مدة الفتحة الواحدة</span></div>
@@ -156,12 +156,12 @@
         <div class="card"><h2>اتثبّت منين</h2><div id="aSrc" class="versions"></div></div>
         <div class="card"><h2>أنواع الموبايلات</h2><div id="aBrand" class="versions"></div></div>
         <div class="card"><h2>نسخ أندرويد</h2><div id="aAndroid" class="versions"></div></div>
+        <div class="card"><h2>نسخ التطبيق (آخر نسخة لكل موبايل)</h2><div id="aVer" class="versions"></div></div>
       </div>
       <h2 class="sub">الأخطاء في التطبيق (آخر 30 يوم)</h2>
       <div class="card"><div id="aCrashes" class="versions"></div>
         <p class="hint">كل خطأ متجمّع بنوعه ومكانه في الكود: اتكرر كام مرة وعلى كام موبايل وفي أنهي نسخة. من غير أي بيانات شخصية.</p></div>
-      <p class="hint">التحليلات الدقيقة بتبدأ مع تحديث التطبيق الجديد (الموبايلات اللي لسه على النسخة القديمة مش بتبعتها). أجهزة الاختبار مش بتتحسب.</p>
-      <p class="hint">الإحصائيات مجهولة تمامًا: كل موبايل بيبعت ملخص يومه (عدد مرات فتح الأقسام والمميزات) مرة واحدة في اليوم اللي بعده، من غير أي بيانات شخصية. بتبدأ تظهر مع تحديث التطبيق الجديد.</p>
+      <p class="hint">ملخص كل يوم بيوصل لما الموبايل يفتح التطبيق بعده، فآخر يومين أو تلاتة بيكملوا مع الوقت (الأرقام بتزيد شوية بعدين). الموبايل اللي ماتفتحش أكتر من أسبوع بيتلغي ملخصه القديم. الإحصائيات مجهولة تمامًا (من غير أي بيانات شخصية)، وأجهزة الاختبار مش بتتحسب.</p>
     </section>
 
     <!-- الإشعارات -->
@@ -384,7 +384,7 @@
 
 <script src="adhkar-data.js?v=5"></script>
 <script src="asma-data.js?v=1"></script>
-<script src="analytics-calc.js?v=1"></script>
-<script src="admin.js?v=6"></script>
+<script src="analytics-calc.js?v=2"></script>
+<script src="admin.js?v=7"></script>
 </body>
 </html>

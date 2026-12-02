@@ -89,3 +89,47 @@ test('الأخطاء: متجمّعة بالبصمة، وعدد الموبايل�
   assert.equal(g[0].last, '2026-11-02');
   assert.deepEqual(g[1].versions, ['2.0.0']);
 });
+
+test('التحديث بيتحسب مرة واحدة لكل موبايل ونسخة (نسخ قديمة كانت بتكرره كل يوم)', () => {
+  const docs = [
+    doc('aaaaaaaaaa', '2026-11-01', { life: { t: 'update', from: 'old', to: '2.4.0' } }),
+    doc('aaaaaaaaaa', '2026-11-02', { life: { t: 'update', from: 'old', to: '2.4.0' } }),
+    doc('aaaaaaaaaa', '2026-11-03', { life: { t: 'update', from: 'old', to: '2.4.0' } }),
+    doc('aaaaaaaaaa', '2026-11-04', { life: { t: 'update', from: '2.4.0', to: '2.5.0' } }),
+    doc('bbbbbbbbbb', '2026-11-02', { life: { t: 'new', to: '2.4.0' } }),
+    doc('bbbbbbbbbb', '2026-11-03', { life: { t: 'update', from: 'old', to: '2.4.0' } }),
+  ];
+  const a = compute(docs, docs, '2026-11-04');
+  assert.equal(a.installs, 1);
+  assert.equal(a.updates, 2);
+  assert.equal(a.lifePaths['نسخة قديمة ← 2.4.0'], 1);
+  assert.equal(a.lifePaths['2.4.0 ← 2.5.0'], 1);
+});
+
+test('نسخ التطبيق: آخر نسخة لكل موبايل', () => {
+  const docs = [
+    doc('aaaaaaaaaa', '2026-11-01', { v: '2.3.0' }), doc('aaaaaaaaaa', '2026-11-02', { v: '2.4.0' }),
+    doc('bbbbbbbbbb', '2026-11-02', { v: '2.4.0' }), doc('cccccccccc', '2026-11-02', { v: '2.3.0' }),
+  ];
+  assert.deepEqual(compute(docs, docs, '2026-11-02').versions, { '2.4.0': 2, '2.3.0': 1 });
+});
+
+test('المفاتيح المتغيّرة بتتجمع', () => {
+  const { groupKeys } = require('../athkari-admin/analytics-calc.js');
+  assert.deepEqual(groupKeys({ khatma_AB12CD: 2, khatma_ZZ: 1, qs_add: 1, qs_tasbeeh: 3, video_fajr: 1, video_isha: 2, search: 4 }),
+    { 'khatma_*': 3, qs_add: 1, 'qs_*': 3, 'video_*': 3, search: 4 });
+});
+
+test('النشطين في اليوم: متوسط 7 أيام كاملة قبل امبارح (امبارح لسه ناقص)', () => {
+  const all = [];
+  for (let k = 1; k <= 7; k++) for (let j = 0; j < 10; j++) all.push(doc(`dev${j}xxxxxx`, addDays('2026-11-20', -k)));
+  all.push(doc('dev0xxxxxx', '2026-11-20')); // امبارح: واحد بس لحد دلوقتي
+  const a = compute(all, all, '2026-11-20');
+  assert.equal(a.dau, 1);
+  assert.equal(a.dauAvg, 10);
+});
+
+test('الشركة: أول كلمة بس («Infinix mobility limited» = Infinix)', () => {
+  const docs = [doc('aaaaaaaaaa', '2026-11-02', { dev: { b: 'INFINIX MOBILITY LIMITED' } }), doc('bbbbbbbbbb', '2026-11-02', { dev: { b: 'Infinix' } })];
+  assert.deepEqual(compute(docs, docs, '2026-11-02').brands, { Infinix: 2 });
+});

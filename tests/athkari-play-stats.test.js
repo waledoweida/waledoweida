@@ -10,6 +10,7 @@ const utf16 = (s) => {
 
 test('months: this month and the two before, across a year change', () => {
   assert.deepEqual(ps.months(new Date(Date.UTC(2027, 0, 15))), ['202701', '202612', '202611']);
+  assert.equal(ps.months(new Date(Date.UTC(2027, 0, 15)), 12).length, 12);
 });
 
 test('decode: UTF-16LE with BOM, UTF-8 with BOM, plain UTF-8', () => {
@@ -46,4 +47,21 @@ test('totals of no days', () => {
   assert.equal(t.totalUsers, null);
   assert.equal(t.installs28, 0);
   assert.equal(t.lastDate, null);
+});
+
+test('newer reports: uninstalls from «Uninstall events», total from the daily sum, 0 rating = none', () => {
+  const inst = ps.parseCsv(
+    'Date,Package Name,Daily Device Installs,Daily Device Uninstalls,Daily User Installs,Daily User Uninstalls,Total User Installs,Active Device Installs,Uninstall events\n' +
+    '2026-11-08,com.athkari.athkari,5,0,5,0,0,18,2\n' +
+    '2026-11-09,com.athkari.athkari,7,0,6,0,0,24,1\n');
+  const rate = ps.parseCsv('Date,Package Name,Daily Average Rating,Total Average Rating\n2026-11-08,com.athkari.athkari,0,3.67\n2026-11-09,com.athkari.athkari,5,3.70\n');
+  const crash = ps.parseCsv('Date,Package Name,Daily Crashes,Daily ANRs\n2026-11-10,com.athkari.athkari,1,0\n');
+  const days = ps.mergeDays(inst, rate, crash);
+  assert.equal(days[0].uninstalls, 2);
+  assert.equal(days[0].rating, null);
+  assert.equal(days[1].rating, 5);
+  const t = ps.totals(days);
+  assert.equal(t.uninstalls28, 3);
+  assert.equal(t.totalUsers, 11);
+  assert.equal(t.lastDate, '2026-11-09'); // crashes run a day ahead of installs
 });

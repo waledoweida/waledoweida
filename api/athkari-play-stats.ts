@@ -43,6 +43,9 @@ export function parseCsv(text: string): Record<string, string>[] {
   });
 }
 
+/** أول رقم أكبر من صفر، وإلا أول رقم موجود */
+const pick = (...v: (number | null)[]): number | null => v.find((x) => x != null && x > 0) ?? v.find((x) => x != null) ?? null;
+
 const num = (v: string | undefined): number | null => {
   if (v == null || v === '') return null;
   const n = Number(v);
@@ -79,16 +82,19 @@ export function mergeDays(installs: Record<string, string>[], ratings: Record<st
     if (!r.Date) continue;
     const d = day(r.Date);
     d.installs = num(r['Daily Device Installs']);
-    d.uninstalls = num(r['Daily Device Uninstalls']);
+    // جوجل وقفت «Daily Device Uninstalls» (بقت 0 دايمًا)، والبديل «Uninstall events»
+    d.uninstalls = pick(num(r['Uninstall events']), num(r['Daily User Uninstalls']), num(r['Daily Device Uninstalls']));
     d.userInstalls = num(r['Daily User Installs']);
-    d.totalUsers = num(r['Total User Installs']);
+    // «Total User Installs» كمان بقت 0 في تقارير كتير: بنحسبها من المجموع تحت لو كده
+    d.totalUsers = num(r['Total User Installs']) || null;
     d.active = num(r['Active Device Installs']);
   }
   for (const r of ratings) {
     if (!r.Date) continue;
     const d = day(r.Date);
-    d.rating = r['Daily Average Rating'] === 'NA' ? null : num(r['Daily Average Rating']);
-    d.totalRating = r['Total Average Rating'] === 'NA' ? null : num(r['Total Average Rating']);
+    // 0 = مفيش تقييمات اليوم ده (مش تقييم صفر)
+    d.rating = num(r['Daily Average Rating']) || null;
+    d.totalRating = num(r['Total Average Rating']) || null;
   }
   for (const r of crashes) {
     if (!r.Date) continue;
@@ -107,8 +113,14 @@ export function totals(days: Day[]) {
   };
   const sum = (k: 'installs' | 'uninstalls' | 'crashes' | 'anrs', n: number) =>
     days.slice(-n).reduce((s, d) => s + (d[k] ?? 0), 0);
+  const lastWith = (k: keyof Day) => {
+    for (let i = days.length - 1; i >= 0; i--) if (days[i][k] != null) return days[i].date;
+    return null;
+  };
   return {
-    totalUsers: last('totalUsers'),
+    // من أول النشر: من التقرير لو موجود، وإلا مجموع التثبيتات اليومية (التقارير بتغطي من أول شهر النشر)
+    totalUsers: last('totalUsers') ?? (days.some((d) => d.userInstalls != null || d.installs != null)
+      ? days.reduce((s, d) => s + (d.userInstalls ?? d.installs ?? 0), 0) : null),
     active: last('active'),
     rating: last('totalRating'),
     installs7: sum('installs', 7),
@@ -116,7 +128,8 @@ export function totals(days: Day[]) {
     uninstalls28: sum('uninstalls', 28),
     crashes7: sum('crashes', 7),
     anrs7: sum('anrs', 7),
-    lastDate: days.length ? days[days.length - 1].date : null,
+    // آخر يوم فيه تقرير تثبيت (تقرير الأعطال بيسبقه بيوم أو اتنين)
+    lastDate: lastWith('installs') ?? (days.length ? days[days.length - 1].date : null),
   };
 }
 
@@ -146,7 +159,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
 
   try {
     const token = await accessToken(sa, SCOPE);
-    const ms = months(new Date()).reverse();
+    const ms = months(new Date(), 12).reverse();
     const read = async (kind: string) => {
       const all: Record<string, string>[] = [];
       for (const m of ms) {
@@ -161,8 +174,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
       // The account email is not secret: it shows which account needs the permission in Play Console.
       return sendJson(res, 403, { ok: false, error: 'no_access', account: sa.client_email });
     }
-    const days = mergeDays(inst, rate, crash).slice(-90);
-    return sendJson(res, 200, { ok: true, days, totals: totals(days) });
+    const all = mergeDays(inst, rate, crash);
+    const days = all.slice(-90);
+    return sendJson(res, 200, { ok: true, days, totals: totals(all) });
   } catch {
     return sendJson(res, 502, { ok: false, error: 'read_failed' });
   }

@@ -16,12 +16,19 @@
   /** all = آخر 60 يوم (للرجوع والنشطين)، docs = الفترة المختارة، yesterday = آخر يوم كامل */
   function compute(all, docs, yesterday) {
     const out = { installs: 0, updates: 0, opensPerDevDay: 0, secPerDevDay: 0, secPerSession: 0,
-      dau: 0, wau: 0, mau: 0, ret: {}, hours: {}, lifePaths: {}, sources: {}, brands: {}, android: {} };
+      dau: 0, dauAvg: 0, wau: 0, mau: 0, ret: {}, hours: {}, lifePaths: {}, sources: {}, brands: {}, android: {}, versions: {} };
 
-    // التثبيت والتحديث ومسارات النسخ (في الفترة المختارة)
-    for (const d of docs) {
+    // التثبيت والتحديث ومسارات النسخ (في الفترة المختارة).
+    // موبايل واحد بيتحسب مرة واحدة لكل نسخة وصلها: نسخ التطبيق لحد 2.4 كانت بتمسح رقم النسخة المحفوظة
+    // مع كل إرسال، فكانت بتبعت «تحديث من نسخة قديمة» تاني كل يوم لنفس النسخة. كده الرقم الحقيقي بس.
+    const seen = new Set();
+    const sorted = [...docs].sort((x, y) => (x.d < y.d ? -1 : x.d > y.d ? 1 : 0));
+    for (const d of sorted) {
       const l = d.life;
       if (!l || !l.t) continue;
+      const key = `${dev(d)}|${l.to || ""}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       if (l.t === "new") { out.installs++; inc(out.lifePaths, `تثبيت جديد · ${l.to || "؟"}`); }
       else if (l.t === "update") {
         out.updates++;
@@ -42,6 +49,10 @@
     // النشطين: موبايلات مختلفة
     const active = from => new Set(all.filter(d => d.d >= from && d.d <= yesterday).map(dev)).size;
     out.dau = active(yesterday);
+    // ملخص اليوم بيوصل لما الموبايل يفتح بعده، فامبارح لسه ناقص: المتوسط اليومي من 7 أيام كاملة قبله
+    let sumDay = 0;
+    for (let k = 1; k <= 7; k++) { const day = addDays(yesterday, -k); sumDay += new Set(all.filter(d => d.d === day).map(dev)).size; }
+    out.dauAvg = sumDay / 7;
     out.wau = active(addDays(yesterday, -6));
     out.mau = active(addDays(yesterday, -29));
 
@@ -68,7 +79,8 @@
     for (const d of docs) { const id = dev(d); if (!latest[id] || latest[id].d < d.d) latest[id] = d; }
     for (const d of Object.values(latest)) {
       if (d.src) inc(out.sources, d.src);
-      if (d.dev && d.dev.b) { const b = String(d.dev.b); inc(out.brands, b.charAt(0).toUpperCase() + b.slice(1).toLowerCase()); }
+      if (d.v) inc(out.versions, String(d.v));
+      if (d.dev && d.dev.b) { const b = String(d.dev.b).trim().split(/\s+/)[0]; inc(out.brands, b.charAt(0).toUpperCase() + b.slice(1).toLowerCase()); }
       if (d.dev && d.dev.a) inc(out.android, String(d.dev.a));
     }
     return out;
@@ -89,7 +101,22 @@
       last: x.last, message: x.message, stack: x.stack })).sort((a, b) => b.devices - a.devices || b.count - a.count);
   }
 
-  const api = { compute, addDays, groupCrashes };
+  /** مفاتيح المميزات والإشعارات اللي فيها جزء متغيّر (كود ختمة، رقم فيديو) بتتجمع تحت اسم واحد */
+  const GROUPS = [
+    [/^khatma_.+/, "khatma_*"], [/^hifz_recite_.+/, "hifz_recite_*"], [/^share_img_.+/, "share_img_*"],
+    [/^video_.+/, "video_*"], [/^auto_plan_.+/, "auto_plan_*"], [/^qs_(?!add$).+/, "qs_*"],
+    [/^shortcut_.+/, "shortcut_*"], [/^pin_.+/, "pin_*"], [/^review_.+/, "review_*"],
+  ];
+  function groupKeys(obj) {
+    const out = {};
+    for (const [k, n] of Object.entries(obj || {})) {
+      const g = GROUPS.find(([re]) => re.test(k));
+      inc(out, g ? g[1] : k, +n || 0);
+    }
+    return out;
+  }
+
+  const api = { compute, addDays, groupCrashes, groupKeys };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.athkariAnalytics = api;
 })(typeof window !== "undefined" ? window : this);
