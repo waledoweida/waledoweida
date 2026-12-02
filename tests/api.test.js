@@ -26,7 +26,7 @@ global.fetch = async (url, opt) => {
 };
 
 const load = (p) => require('../.build/' + p).default;
-const track = load('track.js'), stats = load('stats.js'), login = load('login.js'), logout = load('logout.js');
+const track = load('track.js'), stats = load('stats.js'), login = load('login.js');
 
 function call(handler, { method = 'GET', headers = {}, body, query = {} } = {}) {
   return new Promise((resolve) => {
@@ -121,7 +121,7 @@ test('login sets a secure HttpOnly cookie that unlocks stats; tampering is refus
   assert.equal(s.body.countries[0].name, 'الكويت');
   const forged = value.slice(0, -2) + (value.endsWith('A') ? 'BB' : 'AA');
   assert.equal((await call(stats, { headers: { cookie: forged } })).status, 401);
-  const out = await call(logout, { method: 'POST', headers: { origin: 'https://waledoweida.com' } });
+  const out = await call(login, { method: 'POST', query: { logout: '1' }, headers: { origin: 'https://waledoweida.com' } });
   assert.match(out.headers['set-cookie'], /Max-Age=0/);
 });
 
@@ -513,4 +513,10 @@ test('athkari-khatma: private khatmas are not shown on the site page', async () 
     assert.equal(g.status, 403);
     assert.ok(!JSON.stringify(g.body).includes('خاصة'));
   } finally { global.fetch = orig; }
+});
+
+test('at most 12 functions in api/ (the Hobby plan refuses the whole deployment above that)', () => {
+  const fs = require('node:fs');
+  const fns = fs.readdirSync(require('node:path').join(__dirname, '..', 'api')).filter((f) => f.endsWith('.ts'));
+  assert.ok(fns.length <= 12, `${fns.length} functions: ${fns.join(', ')}`);
 });
