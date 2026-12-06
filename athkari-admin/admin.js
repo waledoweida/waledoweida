@@ -219,7 +219,7 @@
     review_schedule: "جدول المراجعة", ruqyah_audio: "الرقية بالصوت", sadaqa: "صدقة جارية (صور)", sleep_mode: "وضع النوم",
     tajweed_lessons: "دروس التجويد", transfer: "نقل البيانات (صفحته)", transfer_code_make: "نقل بالكود",
     transfer_file_make: "نقل بالملف", transfer_restored: "استرجاع بيانات منقولة", voice_tasbeeh: "التسبيح بالصوت",
-    voice_search: "البحث بالصوت في القرآن", widgets: "صفحة الويدجتات", widget_tip: "كارت «ضيف الويدجت»",
+    zakat: "حاسبة الزكاة", voice_search: "البحث بالصوت في القرآن", widgets: "صفحة الويدجتات", widget_tip: "كارت «ضيف الويدجت»",
     widget_tip_pin: "إضافة ويدجت من الكارت", "pin_*": "إضافة ويدجت", downloads: "تحميل التلاوات",
     travel_detected: "اكتشاف سفر", travel_rulings: "أحكام السفر", travel_dua: "دعاء السفر", travel_return_dua: "دعاء الرجوع",
     "video_*": "فيديوهات الصلاة", "share_img_*": "صورة صدقة جارية", share_test_result: "مشاركة نتيجة اختبار",
@@ -241,6 +241,8 @@
   const catTitle = id => (categories.find(c => c.id === id) || {}).title || id;
   let usageDays = 7;
   // «سمّع بصوتي»: المحرك علّم كام كلمة غلط، والمستخدم صحّح كام منهم، وفاته كام غلطة
+  const DL_WHY = { net: "النت", timeout: "النت بطيء", space: "مساحة الموبايل", file: "تخزين الملف", checksum: "ملف بايظ",
+    size: "حجم غلط", other: "سبب تاني" };
   function voiceQuality(v) {
     const n = k => +v[k] || 0;
     const pct = (a, b) => b ? (100 * a / b).toLocaleString("ar-EG", { maximumFractionDigits: 1 }) + "٪" : "—";
@@ -250,6 +252,9 @@
     const rows = [
       ["مرات التسميع", num(starts)],
       ["تحميل المحرك", `${num(n("dl_ok"))} نجح • ${num(n("dl_fail"))} فشل`],
+      ...(n("dl_fail") ? [["سبب فشل التحميل", Object.keys(v).filter(k => k.startsWith("dl_fail_") && n(k)).sort((a, b) => n(b) - n(a))
+        .map(k => { const r = k.slice(8); return `${esc(DL_WHY[r] || (r.startsWith("http") ? "السيرفر " + r.slice(4) : r))} ${num(n(k))}`; })
+        .join(" • ") || "<small>مش متسجل (نسخ قبل 2.5.1)</small>"]] : []),
       ["دقائق صوت", num(Math.round(n("sec") / 60))],
       ["كلمات اتحكم عليها", num(words)],
       ["دقة الحكم", pct(words - fix - miss, words)],
