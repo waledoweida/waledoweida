@@ -1,0 +1,16 @@
+{
+  "//": "لوحة تحكم كاشف الدرر: src/kashef-admin/*.ts → .build/kashef-admin/*.js، وtools/build_js.py بيصغّرهم في kashef-admin/",
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "outDir": ".build/kashef-admin",
+    "removeComments": true
+  },
+  "include": ["src/kashef-admin/*.ts"]
+}

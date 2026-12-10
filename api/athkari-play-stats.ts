@@ -9,6 +9,7 @@
 import type { ApiRequest as VercelRequest, ApiResponse as VercelResponse } from './_lib/types';
 import { jsonBody, limitKey, sendJson } from './_lib/http';
 import { hit } from './_lib/ratelimit';
+import { kashefPlayHandler } from './_lib/kashef-play';
 import { accessToken, ADMIN_EMAIL, serviceAccount, tokenEmail } from './athkari-push';
 
 export const BUCKET = 'pubsite_prod_8655742230235414287';
@@ -146,6 +147,8 @@ async function readReport(token: string, kind: string, month: string): Promise<R
 
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return sendJson(res, 405, { ok: false }); }
+  // لوحة كاشف الدرر بتستخدم نفس الـ function (حزمة تانية ومفتاح تاني)، لأن حد الـ 12 function مليان
+  if (jsonBody(req)?.app === 'kashef') return kashefPlayHandler(req, res);
   const sa = serviceAccount();
   if (!sa) return sendJson(res, 503, { ok: false, error: 'not_configured' });
   if (!(await hit('athkari-play:' + limitKey(req), 60, 3600))) return sendJson(res, 429, { ok: false, error: 'too_many' });

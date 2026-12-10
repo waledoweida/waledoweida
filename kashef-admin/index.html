@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لوحة تحكم كاشف الدرر</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F3D26">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+
+<div id="setupView" class="login" hidden>
+  <div class="logo" aria-hidden="true">✦</div>
+  <h1>لوحة تحكم <span>كاشف الدرر</span></h1>
+  <p>اللوحة لسه ما اتربطتش بمشروع Firebase بتاع التطبيق.</p>
+  <p class="hint">بعد ما مشروع Firebase يتعمل، بياناته بتتحط في <code dir="ltr">src/kashef-admin/config.ts</code>،
+    وفي Vercel ← Settings ← Environment Variables:<br>
+    <code dir="ltr">KASHEF_FIREBASE_PROJECT</code> و <code dir="ltr">KASHEF_FIREBASE_WEB_KEY</code> و <code dir="ltr">KASHEF_SERVICE_ACCOUNT</code></p>
+</div>
+
+<div id="loginView" class="login" hidden>
+  <div class="logo" aria-hidden="true">✦</div>
+  <h1>لوحة تحكم <span>كاشف الدرر</span></h1>
+  <p>سجّل الدخول بحساب الأدمن</p>
+  <form id="loginForm">
+    <label for="email">الإيميل</label>
+    <input id="email" type="email" required autocomplete="username" dir="ltr">
+    <label for="password">الباسورد</label>
+    <input id="password" type="password" required autocomplete="current-password" dir="ltr">
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn btn-green wide" type="submit">دخول</button>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <aside class="side" id="side" aria-label="قائمة اللوحة">
+    <div class="brand"><span class="logo small" aria-hidden="true">✦</span><div><b>كاشف الدرر</b><small>لوحة التحكم</small></div></div>
+    <nav id="nav" aria-label="أقسام اللوحة">
+      <button type="button" data-tab="overview" class="on">📊 نظرة عامة</button>
+      <button type="button" data-tab="usage">📈 استخدام المميزات</button>
+      <button type="button" data-tab="crashes">🐞 الأعطال</button>
+      <button type="button" data-tab="notify">🔔 الإشعارات</button>
+      <button type="button" data-tab="update">⬆️ رسالة التحديث</button>
+      <button type="button" data-tab="tasbeeh">📿 السبحة المليونية</button>
+      <button type="button" data-tab="radio">📻 الإذاعات</button>
+      <button type="button" data-tab="play">▶️ جوجل بلاي</button>
+    </nav>
+    <div class="who"><small id="who"></small><button type="button" class="btn btn-ghost-dark small" id="logout">خروج</button></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <button type="button" class="btn btn-ghost menu" id="menuBtn" aria-label="القائمة">☰</button>
+      <h2 id="title">نظرة عامة</h2>
+      <div class="tools">
+        <label id="periodBox" class="period"><span class="visually-hidden">الفترة</span>
+          <select id="period">
+            <option value="1">النهارده وامبارح</option>
+            <option value="7" selected>آخر 7 أيام</option>
+            <option value="30">آخر 30 يوم</option>
+            <option value="90">آخر 90 يوم</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-ghost" id="refreshBtn" aria-label="تحديث">↻</button>
+      </div>
+    </header>
+    <section id="content" aria-live="polite"></section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="config.js?v=1"></script>
+<script src="calc.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+</body>
+</html>
