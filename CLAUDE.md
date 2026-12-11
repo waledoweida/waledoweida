@@ -61,6 +61,20 @@ changes these paths.
   The panel shows "building" while the latest commit on `main` is an `Admin: …` save.
 - Change the schema and `content/*.json` together; the API rejects files that don't match it.
 
+## Kashef Al-Durar control panel (`/kashef-admin/`)
+
+- A separate panel for the Kashef Al-Durar Android app (repo `waledoweida/kashef-aldurar`), not part of Athkari's.
+  Own Firebase project; signs in with Firebase Auth (email/password) and reads/writes Firestore over REST.
+- Written in TypeScript: `src/kashef-admin/*.ts` (`config.ts` = the project's public id + web key, `calc.ts` = pure
+  numbers, tested in `tests/kashef-admin.test.js`, `admin.ts` = the page). `tsconfig.kashef-admin.json` compiles them
+  to `.build/kashef-admin/`, and `tools/build_js.py` minifies them into `kashef-admin/*.js`. Never edit those by hand.
+- Server parts have **no functions of their own**: the Hobby plan's 12 functions are all taken. Push and Google Play
+  numbers go through `api/athkari-push.ts` / `api/athkari-play-stats.ts` with `{app: 'kashef'}`, which hand off to
+  `api/_lib/kashef-push.ts` / `api/_lib/kashef-play.ts`. Athkari's behaviour is unchanged without that field.
+- Vercel env vars: `KASHEF_FIREBASE_PROJECT`, `KASHEF_FIREBASE_WEB_KEY` (public, must match `config.ts`) and
+  `KASHEF_SERVICE_ACCOUNT` (secret). Without them the panel shows its setup screen and the APIs answer `not_configured`.
+- Update messages are always optional: the panel has no "force update" setting, by design.
+
 ## Video downloader (`/download/`)
 
 - `download/index.html` (hand-written page, own `dl.css` / `dl.js`; not generated, not in the sitemap build) and

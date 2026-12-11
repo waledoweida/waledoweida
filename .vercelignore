@@ -5,6 +5,7 @@ tests/
 .github/
 .build/
 tsconfig.test.json
+tsconfig.kashef-admin.json
 .htmlvalidate.json
 .htmlvalidateignore
 content/

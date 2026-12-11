@@ -9,6 +9,7 @@ import { createSign } from 'crypto';
 import type { ApiRequest as VercelRequest, ApiResponse as VercelResponse } from './_lib/types';
 import { clean, jsonBody, limitKey, sameOrigin, sendJson } from './_lib/http';
 import { hit } from './_lib/ratelimit';
+import { kashefPushHandler } from './_lib/kashef-push';
 
 export const PROJECT = 'athkari-fd56c';
 const WEB_API_KEY = 'AIzaSyD4ih7NvJNF_VadjfLLtLfhppsMfPl9uMk'; // public Firebase web key (not a secret)
@@ -66,6 +67,8 @@ export async function tokenEmail(idToken: string): Promise<string | null> {
 export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return sendJson(res, 405, { ok: false }); }
   if (!sameOrigin(req)) return sendJson(res, 403, { ok: false, error: 'forbidden' });
+  // لوحة كاشف الدرر بتستخدم نفس الـ function (مشروع Firebase تاني ومفاتيح تانية)، لأن حد الـ 12 function مليان
+  if (jsonBody(req)?.app === 'kashef') return kashefPushHandler(req, res);
   const sa = serviceAccount();
   if (!sa) {
     // Why the key can't be used (never the key itself), so the owner knows what to fix in Vercel.
