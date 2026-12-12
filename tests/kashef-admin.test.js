@@ -72,3 +72,33 @@ test('اسم تقرير جوجل بلاي بحزمة كاشف الدرر', () =>
   assert.equal(play.reportName('installs', '202612'),
     'stats/installs/installs_com.kashefaldurar.kashef_aldurar_202612_overview.csv');
 });
+
+test('المحتوى: الأذكار بتتحول لبابين ثابتين وبترجع لنفس شكل الملف', () => {
+  const file = { source: 'س', morning: [{ id: '1', text: ' أ ', count: 3, source: 'م' }, { text: 'ب', count: 1, title: '' }], evening: [] };
+  const b = calc.bookFromFile('adhkar', file);
+  assert.equal(b.fixed, true);
+  assert.deepEqual(b.sections.map((s) => s.id), ['morning', 'evening']);
+  assert.deepEqual(b.sections[0].items[1], { id: '2', text: 'ب' }, 'الرقم بيتعمل، والتكرار 1 والحقول الفاضية بتتشال');
+  assert.deepEqual(calc.fileFromBook(b), { source: 'س', morning: [{ id: '1', text: 'أ', count: 3, source: 'م' }, { id: '2', text: 'ب' }], evening: [] });
+});
+
+test('المحتوى: كتاب الأبواب، والترتيب، والأرقام الجديدة', () => {
+  const b = calc.bookFromFile('hisn', { source: 'ح', sections: [{ id: '1', title: 'باب', items: [{ text: 'ا' }, { text: 'ب' }] }, { title: 'تاني', items: [] }] });
+  assert.equal(b.fixed, false);
+  assert.equal(b.sections[0].items[1].id, '1.2');
+  assert.equal(b.sections[1].id, '2');
+  assert.deepEqual(calc.move(['a', 'b', 'c'], 0, 2), ['b', 'c', 'a']);
+  assert.deepEqual(calc.move(['a', 'b', 'c'], 2, 0), ['c', 'a', 'b']);
+  assert.deepEqual(calc.move(['a', 'b'], 5, 0), ['a', 'b']);
+  const id = calc.newId('1.', ['1.n0'], 0);
+  assert.equal(id, '1.n1');
+  assert.deepEqual(calc.fileFromBook(b).sections[0], { id: '1', title: 'باب', items: [{ id: '1.1', text: 'ا' }, { id: '1.2', text: 'ب' }] });
+});
+
+test('المحتوى: مشاكل تمنع الحفظ', () => {
+  assert.deepEqual(calc.contentProblems(calc.bookFromFile('hisn', { sections: [{ id: '1', title: 'باب', items: [{ text: 'ا' }] }] })), []);
+  const bad = calc.bookFromFile('hisn', { sections: [{ id: '1', title: '', items: [{ id: 'x', text: ' ' }, { id: 'x', text: 'ب' }] }] });
+  const p = calc.contentProblems(bad);
+  assert.equal(p.length, 3);
+  assert.deepEqual(calc.contentProblems(calc.bookFromFile('adhkar', {})), ['الكتاب كله فاضي، والتطبيق مش هيقبله']);
+});
