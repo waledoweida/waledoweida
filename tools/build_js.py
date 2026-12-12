@@ -20,6 +20,10 @@ FILES = {  # published file: readable source
     "kashef-admin/config.js": ".build/kashef-admin/config.js",
     "kashef-admin/calc.js": ".build/kashef-admin/calc.js",
     "kashef-admin/admin.js": ".build/kashef-admin/admin.js",
+    # لوحة مصحف وترتيل بنفس الطريقة (tsconfig.mushaf-admin.json)
+    "mushaf-admin/config.js": ".build/mushaf-admin/config.js",
+    "mushaf-admin/calc.js": ".build/mushaf-admin/calc.js",
+    "mushaf-admin/admin.js": ".build/mushaf-admin/admin.js",
 }
 TSC = os.path.join(ROOT, "node_modules", "typescript", "bin", "tsc")
 TERSER = os.path.join(ROOT, "node_modules", "terser", "bin", "terser")
@@ -28,7 +32,8 @@ TERSER = os.path.join(ROOT, "node_modules", "terser", "bin", "terser")
 def build():
     if not os.path.exists(TERSER):
         raise SystemExit("terser is missing: run `npm ci` first")
-    subprocess.run(["node", TSC, "-p", os.path.join(ROOT, "tsconfig.kashef-admin.json")], check=True)
+    for cfg in ("tsconfig.kashef-admin.json", "tsconfig.mushaf-admin.json"):
+        subprocess.run(["node", TSC, "-p", os.path.join(ROOT, cfg)], check=True)
     for out, src in FILES.items():
         js = subprocess.run(["node", TERSER, os.path.join(ROOT, src), "--compress", "--mangle", "--comments", "false"],
                             check=True, capture_output=True, text=True, encoding="utf-8").stdout

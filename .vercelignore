@@ -6,6 +6,7 @@ tests/
 .build/
 tsconfig.test.json
 tsconfig.kashef-admin.json
+tsconfig.mushaf-admin.json
 .htmlvalidate.json
 .htmlvalidateignore
 content/
