@@ -151,9 +151,12 @@ const KashefCalc = (() => {
   /** مشاكل تمنع الحفظ: نص فاضي، باب من غير اسم، أرقام متكررة، كتاب فاضي كله، أو ملف أكبر من حد Firestore */
   function contentProblems(b: EditableBook): string[] {
     const out: string[] = [];
-    const ids = new Set<string>();
+    // في الأذكار نفس الذكر موجود في الصباح والمساء بنفس الرقم (رقمه في الكتاب)، فالتكرار بيتشاف جوه كل قائمة بس.
+    // في الكتب التانية الرقم لازم يبقى فريد في الكتاب كله.
+    let ids = new Set<string>();
     let total = 0;
     b.sections.forEach((s, si) => {
+      if (b.fixed) ids = new Set<string>();
       if (!b.fixed && !s.title.trim()) out.push(`الباب رقم ${si + 1} من غير اسم`);
       s.items.forEach((it, i) => {
         total++;
