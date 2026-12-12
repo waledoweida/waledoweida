@@ -101,4 +101,20 @@ test('المحتوى: مشاكل تمنع الحفظ', () => {
   const p = calc.contentProblems(bad);
   assert.equal(p.length, 3);
   assert.deepEqual(calc.contentProblems(calc.bookFromFile('adhkar', {})), ['الكتاب كله فاضي، والتطبيق مش هيقبله']);
+  // نفس الذكر في الصباح والمساء بنفس الرقم زي ملف التطبيق: مقبول، والتكرار جوه قائمة واحدة لأ
+  const both = { id: '1', text: 'ا', count: 1 };
+  assert.deepEqual(calc.contentProblems(calc.bookFromFile('adhkar', { morning: [both], evening: [both] })), []);
+  assert.deepEqual(calc.contentProblems(calc.bookFromFile('adhkar', { morning: [both, both], evening: [] })), ['رقم مكرر: 1']);
+  assert.equal(calc.contentProblems(calc.bookFromFile('hisn', { sections: [
+    { id: '1', title: 'أ', items: [{ id: 'x', text: 'ا' }] }, { id: '2', title: 'ب', items: [{ id: 'x', text: 'ب' }] }] })).length, 1);
+});
+
+test('المحتوى: ملفات التطبيق الحقيقية مقبولة', () => {
+  const fs = require('node:fs');
+  const dir = process.env.KASHEF_DATA;
+  if (!dir) return;
+  for (const f of ['adhkar', 'hisn', 'nawawi']) {
+    const j = JSON.parse(fs.readFileSync(`${dir}/${f}.json`, 'utf8'));
+    assert.deepEqual(calc.contentProblems(calc.bookFromFile(f, j)), [], f);
+  }
 });
