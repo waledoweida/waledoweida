@@ -17,9 +17,14 @@
 <div id="setupView" class="login" hidden>
   <div class="logo" aria-hidden="true">۞</div>
   <h1>لوحة تحكم <span>مصحف وترتيل</span></h1>
-  <p>اللوحة لسه ما اتربطتش بمشروع Firebase بتاع التطبيق.</p>
-  <p class="hint">مفتاح Web API بتاع مشروع <code dir="ltr">mushaf-tarteel</code> بيتحط في
-    <code dir="ltr">src/mushaf-admin/config.ts</code> (Firebase Console ← Project settings ← General).</p>
+  <p>أول مرة بس: الصق مفتاح Web API بتاع مشروع Firebase</p>
+  <p class="hint">Firebase Console ← ⚙️ Project settings ← General ← <b>Web API Key</b> (بيبدأ بـ AIza)</p>
+  <form id="setupForm">
+    <label for="apiKeyInput">Web API Key</label>
+    <input id="apiKeyInput" type="text" required autocomplete="off" spellcheck="false" dir="ltr">
+    <div class="err" id="setupErr" role="alert"></div>
+    <button class="btn btn-green wide" type="submit">حفظ</button>
+  </form>
 </div>
 
 <div id="loginView" class="login" hidden>
@@ -34,6 +39,7 @@
     <div class="err" id="loginErr" role="alert"></div>
     <button class="btn btn-green wide" type="submit">دخول</button>
   </form>
+  <p class="hint"><button type="button" class="btn btn-ghost small" id="resetKey">تغيير مفتاح Firebase</button></p>
 </div>
 
 <div id="appView" hidden>

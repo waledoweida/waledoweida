@@ -259,11 +259,20 @@
   }
 
   async function start() {
-    if (!MUSHAF_FIREBASE.projectId || !MUSHAF_FIREBASE.apiKey) {
+    // المفتاح يا إما في config.ts، يا إما الأدمن بيلصقه مرة واحدة هنا ويتحفظ في المتصفح ده (مش سر، بس مش في الكود)
+    const apiKey = MUSHAF_FIREBASE.apiKey || store.get('mushaf_api_key') || '';
+    if (!apiKey) {
       $('setupView').hidden = false;
+      $('setupForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const k = $<HTMLInputElement>('apiKeyInput').value.trim();
+        if (!/^AIza[0-9A-Za-z_-]{30,}$/.test(k)) { $('setupErr').textContent = 'ده مش شكل مفتاح Web API (بيبدأ بـ AIza)'; return; }
+        store.set('mushaf_api_key', k);
+        location.reload();
+      });
       return;
     }
-    CFG = { ...MUSHAF_FIREBASE };
+    CFG = { projectId: MUSHAF_FIREBASE.projectId, apiKey };
     $('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       $('loginErr').textContent = '';
@@ -277,6 +286,7 @@
     document.querySelectorAll<HTMLButtonElement>('#nav button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
     $('menuBtn').addEventListener('click', () => $('side').classList.toggle('open'));
     $('logout').addEventListener('click', () => { session = null; users = null; store.set('mushaf_refresh', null); showLogin(); });
+    $('resetKey').addEventListener('click', () => { store.set('mushaf_api_key', null); store.set('mushaf_refresh', null); location.reload(); });
     $('refreshBtn').addEventListener('click', () => { users = null; show(current); });
     if (await refresh()) showApp(); else showLogin();
   }
