@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لوحة تحكم مصحف وترتيل</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F3D26">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Cairo:wght@400;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="/mushaf-admin/admin.css?v=1">
+</head>
+<body>
+
+<div id="setupView" class="login" hidden>
+  <div class="logo" aria-hidden="true">۞</div>
+  <h1>لوحة تحكم <span>مصحف وترتيل</span></h1>
+  <p>اللوحة لسه ما اتربطتش بمشروع Firebase بتاع التطبيق.</p>
+  <p class="hint">مفتاح Web API بتاع مشروع <code dir="ltr">mushaf-tarteel</code> بيتحط في
+    <code dir="ltr">src/mushaf-admin/config.ts</code> (Firebase Console ← Project settings ← General).</p>
+</div>
+
+<div id="loginView" class="login" hidden>
+  <div class="logo" aria-hidden="true">۞</div>
+  <h1>لوحة تحكم <span>مصحف وترتيل</span></h1>
+  <p>سجّل الدخول بحساب الأدمن</p>
+  <form id="loginForm">
+    <label for="email">الإيميل</label>
+    <input id="email" type="email" required autocomplete="username" dir="ltr">
+    <label for="password">الباسورد</label>
+    <input id="password" type="password" required autocomplete="current-password" dir="ltr">
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn btn-green wide" type="submit">دخول</button>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <aside class="side" id="side" aria-label="قائمة اللوحة">
+    <div class="brand"><span class="logo small" aria-hidden="true">۞</span><div><b>مصحف وترتيل</b><small>لوحة التحكم</small></div></div>
+    <nav id="nav" aria-label="أقسام اللوحة">
+      <button type="button" data-tab="overview" class="on">📊 نظرة عامة</button>
+      <button type="button" data-tab="users">👥 المستخدمين</button>
+    </nav>
+    <div class="who"><small id="who"></small><button type="button" class="btn btn-ghost-dark small" id="logout">خروج</button></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <button type="button" class="btn btn-ghost menu" id="menuBtn" aria-label="القائمة">☰</button>
+      <h2 id="title">نظرة عامة</h2>
+      <div class="tools">
+        <button type="button" class="btn btn-ghost" id="refreshBtn" aria-label="تحديث">↻</button>
+      </div>
+    </header>
+    <section id="content" aria-live="polite"></section>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script src="/mushaf-admin/config.js?v=1"></script>
+<script src="/mushaf-admin/calc.js?v=1"></script>
+<script src="/mushaf-admin/admin.js?v=1"></script>
+</body>
+</html>
