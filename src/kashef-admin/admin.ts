@@ -131,7 +131,7 @@
   // ───────── واجهة ─────────
   const TITLES: Record<string, string> = {
     overview: 'نظرة عامة', usage: 'استخدام المميزات', crashes: 'الأعطال', notify: 'الإشعارات',
-    update: 'رسالة التحديث', tasbeeh: 'السبحة المليونية', radio: 'الإذاعات', play: 'جوجل بلاي',
+    update: 'رسالة التحديث', tasbeeh: 'السبحة المليونية', radio: 'الإذاعات', play: 'جوجل بلاي', content: 'المحتوى',
   };
   let period = 7;
   let cache: { from: string; docs: (Json & { id: string })[] } | null = null;
@@ -353,13 +353,317 @@
       <h3>التثبيت اليومي</h3>${bars(days.slice(-30).reverse().map((x) => [x.date, x.installs ?? 0] as [string, number]))}`;
   }
 
+  // ───────── المحتوى: الأذكار وحصن المسلم والأربعون النووية ─────────
+  // اللوحة بتحفظ الملف كله في content/<file> (حقل data = نفس شكل assets/data/<file>.json في التطبيق)،
+  // وبتكتب وقت الحفظ في settings/app.contentVersions. التطبيق بيجيب الملف لما الرقم يتغير
+  // (lib/content/content_remote.dart). رقم 0 = التطبيق يرجع للنسخة اللي جواه.
+  const BOOKS: [string, string][] = [['adhkar', '☀️ أذكار الصباح والمساء'], ['hisn', '🛡️ حصن المسلم'], ['nawawi', '📚 الأربعون النووية']];
+  const RAW = 'https://raw.githubusercontent.com/waledoweida/kashef-aldurar';
+  interface ContentState {
+    file: string; book: EditableBook; saved: string; origin: 'panel' | 'app'; savedAt: number;
+    sec: number; editing: string | null; query: string; secQuery: string; readErr: string;
+  }
+  // للبحث: من غير تشكيل، وأشكال الألف والياء والتاء المربوطة واحدة (زي normalizeArabic في التطبيق)
+  const plain = (t: string) => t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+  let cs: ContentState | null = null;
+  const dirty = () => !!cs && JSON.stringify(C.fileFromBook(cs.book)) !== cs.saved;
+  window.addEventListener('beforeunload', (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  /** النسخة اللي جوه التطبيق: من main الأول، ولو لسه فاضية هناك من dev */
+  async function appCopy(file: string): Promise<Json | null> {
+    for (const branch of ['main', 'dev']) {
+      try {
+        const r = await fetch(`${RAW}/${branch}/assets/data/${file}.json`, { cache: 'no-store' });
+        if (!r.ok) continue;
+        const j = (await r.json()) as Json;
+        if (C.contentProblems(C.bookFromFile(file, j)).length === 0) return j;
+      } catch { /* نجرب الفرع اللي بعده */ }
+    }
+    return null;
+  }
+
+  async function loadBook(file: string) {
+    let d: (Json & { id: string }) | null = null;
+    let readErr = '';
+    try { d = await getDoc('content/' + file); } catch (e) { readErr = (e as Error).message; }
+    let json: Json | null = null;
+    let origin: 'panel' | 'app' = 'app';
+    if (d && typeof d.data === 'string') {
+      try { json = JSON.parse(d.data as string) as Json; origin = 'panel'; } catch { json = null; }
+    }
+    if (!json) json = await appCopy(file);
+    const book = C.bookFromFile(file, json);
+    cs = { file, book, saved: JSON.stringify(C.fileFromBook(book)), origin,
+      savedAt: origin === 'panel' ? Number(d!.v) || 0 : 0,
+      sec: 0, editing: null, query: '', secQuery: '', readErr };
+  }
+
+  async function publishVersion(file: string, v: number) {
+    const s = (await getDoc('settings/app')) || ({} as Json);
+    const old = (s.contentVersions || {}) as Record<string, number>;
+    const versions: Record<string, number> = {};
+    for (const f of C.CONTENT_FILES) versions[f] = Number(old[f]) || 0;
+    versions[file] = v;
+    await patchDoc('settings/app', { contentVersions: versions });
+  }
+
+  async function renderContent(el: HTMLElement) {
+    if (!cs) await loadBook('adhkar');
+    drawContent(el);
+  }
+
+  function itemForm(it: ContentItemJ, isNew: boolean) {
+    const f = (k: string, label: string, v: string, rows = 2, hint = '') => `
+      <label>${label}${hint ? ` <span class="hint">${hint}</span>` : ''}
+        <textarea data-k="${k}" rows="${rows}">${esc(v)}</textarea></label>`;
+    return `<form class="itemForm" data-id="${esc(it.id)}">
+      ${f('text', 'النص', it.text, 5, 'انقله بالحرف والتشكيل من مصدر موثوق')}
+      <div class="grid2">
+        <label>عدد التكرار <input data-k="count" type="number" min="1" max="10000" value="${it.count || 1}" dir="ltr"></label>
+        <label>عنوان <span class="hint">اختياري</span><input data-k="title" value="${esc(it.title || '')}"></label>
+      </div>
+      ${f('source', 'التخريج', it.source || '', 2, 'زي «رواه مسلم»')}
+      ${f('virtue', 'الفضل', it.virtue || '', 2, 'اختياري')}
+      ${f('explanation', 'الشرح', it.explanation || '', 2, 'اختياري')}
+      <div class="row"><button type="submit" class="btn btn-green small">${isNew ? '➕ إضافة' : '✓ تم'}</button>
+        <button type="button" class="btn small cancel">إلغاء</button></div>
+    </form>`;
+  }
+
+  function drawContent(el: HTMLElement) {
+    const s = cs!;
+    const book = s.book;
+    s.sec = Math.max(0, Math.min(s.sec, book.sections.length - 1));
+    const sec = book.sections[s.sec];
+    const q = plain(s.query);
+    const sq = plain(s.secQuery);
+    const changed = dirty();
+    const when = s.savedAt ? new Date(s.savedAt).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const secList = book.sections.map((x, i) => ({ x, i })).filter(({ x }) => !sq || plain(x.title).includes(sq));
+    const items = sec ? sec.items.map((it, i) => ({ it, i })).filter(({ it }) => !q || plain(`${it.title || ''} ${it.text} ${it.source || ''}`).includes(q)) : [];
+    const other = book.fixed && sec ? book.sections.find((x) => x !== sec) : null;
+
+    el.innerHTML = `
+      <div class="seg" role="tablist">${BOOKS.map(([f, name]) => `
+        <button type="button" role="tab" class="${f === s.file ? 'on' : ''}" data-book="${f}" aria-selected="${f === s.file}">${name}</button>`).join('')}</div>
+      <div class="note ${s.origin === 'panel' ? '' : 'soft'}">${s.origin === 'panel'
+        ? `التطبيق بيعرض النسخة المعدّلة من اللوحة. آخر حفظ: ${esc(when)}.`
+        : 'دي نفس النسخة اللي جوه التطبيق. أول ما تحفظ تعديل، الموبايلات هتاخده أول ما تفتح التطبيق وفيها نت.'}</div>
+      ${s.readErr ? `<div class="note bad">اللوحة مش قادرة تقرا تعديلات المحتوى من Firestore (${esc(s.readErr)}). غالبًا قواعد Firestore الجديدة لسه ما اتنشرتش: انسخ ملف firestore.rules من مستودع التطبيق في Firebase Console ← Firestore ← Rules واضغط Publish.</div>` : ''}
+
+      <div class="cgrid${book.fixed ? ' fixed' : ''}">
+        <div class="secs">
+          ${book.fixed ? '' : `<input class="search" id="secQ" placeholder="🔎 دوّر في الأبواب" value="${esc(s.secQuery)}">`}
+          <ol class="seclist">${secList.map(({ x, i }) => `
+            <li class="${i === s.sec ? 'on' : ''}" data-sec="${i}" ${book.fixed ? '' : 'draggable="true"'}>
+              <button type="button" class="pick" data-sec="${i}">${esc(x.title || 'باب من غير اسم')}<small>${x.items.length}</small></button>
+            </li>`).join('')}</ol>
+          ${book.fixed ? '' : '<button type="button" class="btn small wide" id="secAdd">➕ باب جديد</button>'}
+        </div>
+
+        <div class="items">
+          ${sec ? `
+          <div class="sechead">
+            ${book.fixed ? `<h3>${esc(sec.title)}</h3>` : `<input id="secTitle" class="sectitle" value="${esc(sec.title)}" aria-label="اسم الباب" placeholder="اسم الباب">
+            <div class="row tight">
+              <button type="button" class="btn small" id="secUp" ${s.sec === 0 ? 'disabled' : ''} aria-label="الباب لفوق">⬆️</button>
+              <button type="button" class="btn small" id="secDown" ${s.sec === book.sections.length - 1 ? 'disabled' : ''} aria-label="الباب لتحت">⬇️</button>
+              <button type="button" class="btn small danger" id="secDel">🗑️ حذف الباب</button></div>`}
+          </div>
+          <input class="search" id="itemQ" placeholder="🔎 دوّر في الأذكار" value="${esc(s.query)}">
+          <ol class="ilist">${items.map(({ it, i }) => s.editing === it.id ? `<li class="ic editing">${itemForm(it, false)}</li>` : `
+            <li class="ic" data-i="${i}" ${q ? '' : 'draggable="true"'}>
+              <span class="handle" aria-hidden="true" title="اسحب لإعادة الترتيب">⋮⋮</span>
+              <span class="num">${i + 1}</span>
+              <div class="body">
+                ${it.title ? `<b>${esc(it.title)}</b>` : ''}
+                <p>${esc(it.text.length > 220 ? it.text.slice(0, 220) + '…' : it.text)}</p>
+                <div class="meta">${(it.count || 1) > 1 ? `<span class="badge">× ${it.count}</span>` : ''}
+                  ${it.source ? `<small>${esc(it.source.length > 90 ? it.source.slice(0, 90) + '…' : it.source)}</small>` : '<small class="warn">من غير تخريج</small>'}</div>
+              </div>
+              <div class="acts">
+                <button type="button" class="btn small edit" data-i="${i}">✏️ تعديل</button>
+                <button type="button" class="btn small up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="لفوق">⬆️</button>
+                <button type="button" class="btn small down" data-i="${i}" ${i === sec.items.length - 1 ? 'disabled' : ''} aria-label="لتحت">⬇️</button>
+                ${other ? `<button type="button" class="btn small copy" data-i="${i}">نسخ لـ${esc(other.title.replace(/^\S+\s/, ''))}</button>` : ''}
+                <button type="button" class="btn small danger del" data-i="${i}">🗑️</button>
+              </div>
+            </li>`).join('')}
+            ${s.editing === '__new' ? `<li class="ic editing">${itemForm({ id: '__new', text: '' }, true)}</li>` : ''}
+          </ol>
+          ${q && !items.length ? '<p class="muted">مفيش نتايج.</p>' : ''}
+          ${s.editing === '__new' ? '' : '<button type="button" class="btn wide" id="itemAdd">➕ ذكر جديد في الباب ده</button>'}` : '<p class="muted">الكتاب فاضي. ابدأ بباب جديد.</p>'}
+        </div>
+      </div>
+
+      <div class="savebar${changed ? ' on' : ''}">
+        <span>${changed ? '● عندك تعديلات لسه ماتحفظتش' : 'كل التعديلات محفوظة'}</span>
+        <div class="row tight">
+          ${s.origin === 'panel' ? '<button type="button" class="btn small ghost" id="cReset">↩️ رجّع نسخة التطبيق</button>' : ''}
+          <button type="button" class="btn small" id="cUndo" ${changed ? '' : 'disabled'}>تراجع</button>
+          <button type="button" class="btn btn-green" id="cSave" ${changed ? '' : 'disabled'}>💾 حفظ ونشر للتطبيق</button>
+        </div>
+      </div>`;
+
+    const redraw = () => drawContent(el);
+    /** بيحدّث شريط الحفظ من غير ما يرسم الصفحة كلها (عشان الكتابة في خانة ماتقطعش) */
+    const markBar = () => {
+      const on = dirty();
+      el.querySelector('.savebar')?.classList.toggle('on', on);
+      const label = el.querySelector('.savebar > span');
+      if (label) label.textContent = on ? '● عندك تعديلات لسه ماتحفظتش' : 'كل التعديلات محفوظة';
+      ($('cSave') as HTMLButtonElement).disabled = !on;
+      ($('cUndo') as HTMLButtonElement).disabled = !on;
+    };
+    const setItems = (list: ContentItemJ[]) => { sec.items = list; redraw(); };
+
+    el.querySelectorAll<HTMLButtonElement>('[data-book]').forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.book === s.file) return;
+      if (dirty() && !confirm('عندك تعديلات ماتحفظتش في الكتاب ده. تسيبها؟')) return;
+      el.innerHTML = '<p class="muted">بيحمّل…</p>';
+      try { await loadBook(b.dataset.book!); } catch (e) { toast((e as Error).message, true); }
+      redraw();
+    }));
+    el.querySelectorAll<HTMLButtonElement>('.pick').forEach((b) => b.addEventListener('click', () => {
+      s.sec = +b.dataset.sec!; s.editing = null; s.query = ''; redraw();
+    }));
+
+    // السحب لإعادة الترتيب (الأذكار جوه الباب، والأبواب في القايمة)
+    const dragSort = (selector: string, attr: string, apply: (from: number, to: number) => void) => {
+      let from = -1;
+      el.querySelectorAll<HTMLElement>(selector).forEach((row) => {
+        row.addEventListener('dragstart', (e) => { from = +row.getAttribute(attr)!; row.classList.add('dragging'); e.dataTransfer?.setData('text/plain', String(from)); });
+        row.addEventListener('dragend', () => row.classList.remove('dragging'));
+        row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('over'); });
+        row.addEventListener('dragleave', () => row.classList.remove('over'));
+        row.addEventListener('drop', (e) => { e.preventDefault(); const to = +row.getAttribute(attr)!; if (from >= 0 && from !== to) apply(from, to); });
+      });
+    };
+    if (!book.fixed) dragSort('.seclist li[draggable]', 'data-sec', (a, b) => {
+      const cur = book.sections[s.sec];
+      book.sections = C.move(book.sections, a, b);
+      s.sec = book.sections.indexOf(cur);
+      redraw();
+    });
+    if (!sec) {
+      $('secAdd')?.addEventListener('click', addSection);
+    } else {
+      dragSort('.ilist li[draggable]', 'data-i', (a, b) => setItems(C.move(sec.items, a, b)));
+      el.querySelectorAll<HTMLButtonElement>('.up').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.i!; setItems(C.move(sec.items, i, i - 1)); }));
+      el.querySelectorAll<HTMLButtonElement>('.down').forEach((b) => b.addEventListener('click', () => { const i = +b.dataset.i!; setItems(C.move(sec.items, i, i + 1)); }));
+      el.querySelectorAll<HTMLButtonElement>('.edit').forEach((b) => b.addEventListener('click', () => { s.editing = sec.items[+b.dataset.i!].id; redraw(); }));
+      el.querySelectorAll<HTMLButtonElement>('.del').forEach((b) => b.addEventListener('click', () => {
+        const it = sec.items[+b.dataset.i!];
+        if (!confirm(`تحذف الذكر رقم ${+b.dataset.i! + 1}؟\n\n${it.text.slice(0, 120)}`)) return;
+        setItems(sec.items.filter((x) => x !== it));
+      }));
+      el.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) => b.addEventListener('click', () => {
+        const it = sec.items[+b.dataset.i!];
+        const taken = book.sections.flatMap((x) => x.items.map((y) => y.id));
+        other!.items.push({ ...it, id: C.newId('', taken) });
+        toast(`اتنسخ لآخر ${other!.title}`);
+        redraw();
+      }));
+      $('itemAdd')?.addEventListener('click', () => { s.editing = '__new'; s.query = ''; redraw(); el.querySelector<HTMLTextAreaElement>('.itemForm textarea')?.focus(); });
+      el.querySelectorAll<HTMLFormElement>('.itemForm').forEach((form) => {
+        form.querySelector('.cancel')!.addEventListener('click', () => { s.editing = null; redraw(); });
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const raw: Record<string, unknown> = {};
+          form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-k]').forEach((x) => { raw[x.dataset.k!] = x.value; });
+          if (!String(raw.text).trim()) return toast('اكتب نص الذكر', true);
+          const id = form.dataset.id!;
+          if (id === '__new') {
+            const taken = book.sections.flatMap((x) => x.items.map((y) => y.id));
+            sec.items.push(C.cleanItem({ ...raw, id: C.newId(book.fixed ? '' : sec.id + '.', taken) }, ''));
+          } else {
+            const i = sec.items.findIndex((x) => x.id === id);
+            sec.items[i] = C.cleanItem({ ...raw, id }, id);
+          }
+          s.editing = null;
+          redraw();
+        });
+      });
+      if (!book.fixed) {
+        const t = $<HTMLInputElement>('secTitle');
+        t.addEventListener('input', () => {
+          sec.title = t.value;
+          const label = el.querySelector('.seclist li.on .pick');
+          if (label?.firstChild) label.firstChild.textContent = t.value || 'باب من غير اسم';
+          markBar();
+        });
+        $('secUp').addEventListener('click', () => { book.sections = C.move(book.sections, s.sec, s.sec - 1); s.sec--; redraw(); });
+        $('secDown').addEventListener('click', () => { book.sections = C.move(book.sections, s.sec, s.sec + 1); s.sec++; redraw(); });
+        $('secDel').addEventListener('click', () => {
+          if (!confirm(`تحذف باب «${sec.title}» بكل أذكاره (${sec.items.length})؟`)) return;
+          book.sections.splice(s.sec, 1); redraw();
+        });
+        $('secAdd').addEventListener('click', addSection);
+      }
+    }
+    function addSection() {
+      const title = (prompt('اسم الباب الجديد') || '').trim();
+      if (!title) return;
+      book.sections.push({ id: C.newId('s', book.sections.map((x) => x.id)), title, items: [] });
+      s.sec = book.sections.length - 1; s.secQuery = '';
+      redraw();
+    }
+    const search = (id: string, key: 'query' | 'secQuery') => {
+      const box = document.getElementById(id) as HTMLInputElement | null;
+      box?.addEventListener('input', () => {
+        s[key] = box.value; const pos = box.selectionStart; redraw();
+        const again = document.getElementById(id) as HTMLInputElement | null;
+        again?.focus(); again?.setSelectionRange(pos, pos);
+      });
+    };
+    search('itemQ', 'query');
+    search('secQ', 'secQuery');
+
+    $('cUndo').addEventListener('click', () => {
+      if (!confirm('ترجع لآخر نسخة محفوظة وتلغي تعديلاتك؟')) return;
+      s.book = C.bookFromFile(s.file, JSON.parse(s.saved)); s.editing = null; redraw();
+    });
+    $('cSave').addEventListener('click', async () => {
+      if (s.editing) return toast('خلّص الذكر اللي بتعدّله الأول (تم أو إلغاء)', true);
+      const problems = C.contentProblems(book);
+      if (problems.length) return toast(problems.slice(0, 2).join(' · '), true);
+      const data = JSON.stringify(C.fileFromBook(book));
+      const v = Date.now();
+      const btn = $<HTMLButtonElement>('cSave'); btn.disabled = true; btn.textContent = 'بيحفظ…';
+      try {
+        await fs(`/content/${s.file}`, { method: 'PATCH', body: JSON.stringify({ fields: toFields({ data, v }) }) });
+        await publishVersion(s.file, v);
+        Object.assign(s, { saved: data, origin: 'panel', savedAt: v, readErr: '' });
+        toast('اتحفظ ✓ والتطبيق هياخده أول ما يتفتح');
+      } catch (e) {
+        toast('ماتحفظش: ' + (e as Error).message, true);
+      }
+      redraw();
+    });
+    $('cReset')?.addEventListener('click', async () => {
+      if (!confirm('ترجّع التطبيق للنسخة اللي جواه وتمسح كل تعديلات اللوحة على الكتاب ده؟')) return;
+      try {
+        await fs(`/content/${s.file}`, { method: 'DELETE' });
+        await publishVersion(s.file, 0);
+        await loadBook(s.file);
+        toast('رجعت نسخة التطبيق ✓');
+      } catch (e) {
+        toast((e as Error).message, true);
+      }
+      redraw();
+    });
+  }
+
   const RENDER: Record<string, (el: HTMLElement) => Promise<void>> = {
     overview: renderOverview, usage: renderUsage, crashes: renderCrashes, notify: renderNotify,
-    update: renderUpdate, tasbeeh: renderTasbeeh, radio: renderRadio, play: renderPlay,
+    update: renderUpdate, tasbeeh: renderTasbeeh, radio: renderRadio, play: renderPlay, content: renderContent,
   };
   let current = 'overview';
 
   async function show(tab: string) {
+    if (current === 'content' && tab !== 'content' && dirty() && !confirm('عندك تعديلات في المحتوى ماتحفظتش. تسيبها؟')) return;
+    if (tab !== 'content') cs = null;
     current = RENDER[tab] ? tab : 'overview';
     document.querySelectorAll<HTMLButtonElement>('#nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === current));
     $('title').textContent = TITLES[current];
@@ -406,7 +710,10 @@
     document.querySelectorAll<HTMLButtonElement>('#nav button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
     $('menuBtn').addEventListener('click', () => $('side').classList.toggle('open'));
     $('logout').addEventListener('click', () => { session = null; store.set('kashef_refresh', null); showLogin(); });
-    $('refreshBtn').addEventListener('click', async () => { cache = null; show(current); });
+    $('refreshBtn').addEventListener('click', async () => {
+      if (current === 'content') { if (dirty() && !confirm('عندك تعديلات ماتحفظتش. تسيبها؟')) return; cs = null; }
+      cache = null; show(current);
+    });
     $<HTMLSelectElement>('period').addEventListener('change', (e) => {
       period = +(e.target as HTMLSelectElement).value || 7;
       cache = null;

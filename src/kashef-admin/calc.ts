@@ -24,6 +24,12 @@ interface UsageSummary {
   devicesWithErr: number;
 }
 
+/* محتوى التطبيق (assets/data/<file>.json في مستودع kashef-aldurar) زي ما اللوحة بتعدّله.
+   الأذكار ملف واحد فيه قايمتين (morning / evening)، فاللوحة بتعرضهم كبابين ثابتين. */
+interface ContentItemJ { id: string; text: string; count?: number; source?: string; title?: string; virtue?: string; explanation?: string }
+interface ContentSectionJ { id: string; title: string; items: ContentItemJ[] }
+interface EditableBook { file: string; source: string; fixed: boolean; sections: ContentSectionJ[] }
+
 const KashefCalc = (() => {
   const add = (o: Record<string, number>, k: string, n = 1) => { o[k] = (o[k] || 0) + n; };
   const device = (d: UsageDoc) => String(d.id || '').split('_')[0];
@@ -82,7 +88,87 @@ const KashefCalc = (() => {
   /** صلاحية رابط إذاعة: https بس (أندرويد بيمنع http، والتطبيق نفسه بيرفضه) */
   const validStreamUrl = (u: string) => /^https:\/\/[^\s]+$/.test(u.trim());
 
-  return { addDays, summarize, top, crashFreeRate, fmt, validStreamUrl };
+
+  // ───────── المحتوى ─────────
+  const CONTENT_FILES = ['adhkar', 'hisn', 'nawawi'];
+  const ADHKAR_KINDS: [string, string][] = [['morning', '☀️ أذكار الصباح'], ['evening', '🌙 أذكار المساء']];
+  const OPTIONAL = ['source', 'title', 'virtue', 'explanation'] as const;
+
+  /** عنصر نضيف: النص من غير مسافات زيادة، والتكرار رقم صحيح 1 أو أكتر، والحقول الفاضية بتتشال */
+  function cleanItem(raw: Record<string, unknown>, fallbackId: string): ContentItemJ {
+    const it: ContentItemJ = { id: String(raw.id ?? '').trim() || fallbackId, text: String(raw.text ?? '').trim() };
+    const n = Math.floor(Number(raw.count));
+    if (Number.isFinite(n) && n > 1) it.count = n;
+    for (const k of OPTIONAL) {
+      const v = String(raw[k] ?? '').trim();
+      if (v) it[k] = v;
+    }
+    return it;
+  }
+
+  /** ملف المحتوى ← كتاب بأبواب تتعدّل */
+  function bookFromFile(file: string, j: Record<string, unknown> | null): EditableBook {
+    const o = (j || {}) as Record<string, unknown>;
+    const list = (v: unknown) => (Array.isArray(v) ? v : []) as Record<string, unknown>[];
+    if (file === 'adhkar') {
+      return { file, source: String(o.source ?? ''), fixed: true, sections: ADHKAR_KINDS.map(([id, title]) => ({
+        id, title, items: list(o[id]).map((x, i) => cleanItem(x, String(i + 1))) })) };
+    }
+    return { file, source: String(o.source ?? ''), fixed: false, sections: list(o.sections).map((sec, i) => {
+      const id = String(sec.id ?? '').trim() || String(i + 1);
+      return { id, title: String(sec.title ?? '').trim(), items: list(sec.items).map((x, k) => cleanItem(x, `${id}.${k + 1}`)) };
+    }) };
+  }
+
+  /** الكتاب ← نفس شكل الملف اللي التطبيق بيقراه */
+  function fileFromBook(b: EditableBook): Record<string, unknown> {
+    const items = (s: ContentSectionJ) => s.items.map((x) => cleanItem(x as unknown as Record<string, unknown>, x.id));
+    if (b.file === 'adhkar') {
+      const by = Object.fromEntries(b.sections.map((s) => [s.id, items(s)]));
+      return { source: b.source, morning: by.morning || [], evening: by.evening || [] };
+    }
+    return { source: b.source, sections: b.sections.map((s) => ({ id: s.id, title: s.title.trim(), items: items(s) })) };
+  }
+
+  /** نقل عنصر من مكان لمكان (لإعادة الترتيب بالسحب أو بالأسهم). بيرجّع قايمة جديدة */
+  function move<T>(list: T[], from: number, to: number): T[] {
+    const out = list.slice();
+    if (from < 0 || from >= out.length) return out;
+    const [x] = out.splice(from, 1);
+    out.splice(Math.max(0, Math.min(to, out.length)), 0, x);
+    return out;
+  }
+
+  /** رقم جديد مش مستخدم، عشان المفضلة والتقدم في التطبيق يفضلوا مربوطين بنفس الذكر بعد الترتيب */
+  function newId(prefix: string, taken: Iterable<string>, now = Date.now()): string {
+    const used = new Set(taken);
+    let n = now;
+    let id = `${prefix}n${n.toString(36)}`;
+    while (used.has(id)) id = `${prefix}n${(++n).toString(36)}`;
+    return id;
+  }
+
+  /** مشاكل تمنع الحفظ: نص فاضي، باب من غير اسم، أرقام متكررة، كتاب فاضي كله، أو ملف أكبر من حد Firestore */
+  function contentProblems(b: EditableBook): string[] {
+    const out: string[] = [];
+    const ids = new Set<string>();
+    let total = 0;
+    b.sections.forEach((s, si) => {
+      if (!b.fixed && !s.title.trim()) out.push(`الباب رقم ${si + 1} من غير اسم`);
+      s.items.forEach((it, i) => {
+        total++;
+        if (!it.text.trim()) out.push(`${s.title || 'باب ' + (si + 1)}: الذكر رقم ${i + 1} من غير نص`);
+        if (ids.has(it.id)) out.push(`رقم مكرر: ${it.id}`);
+        ids.add(it.id);
+      });
+    });
+    if (!total) out.push('الكتاب كله فاضي، والتطبيق مش هيقبله');
+    if (JSON.stringify(fileFromBook(b)).length > 850000) out.push('الملف أكبر من المسموح في Firestore');
+    return out;
+  }
+
+  return { addDays, summarize, top, crashFreeRate, fmt, validStreamUrl,
+    CONTENT_FILES, cleanItem, bookFromFile, fileFromBook, move, newId, contentProblems };
 })();
 
 if (typeof module !== 'undefined') module.exports = KashefCalc;
