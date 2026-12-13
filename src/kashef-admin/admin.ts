@@ -22,7 +22,6 @@
     crashes: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 20v-9M8 10H4M20 10h-4M8 15H4M20 15h-4M9 6L7 3M15 6l2-3"/>',
     notify: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     update: '<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8 12l4-4 4 4"/>',
-    tasbeeh: '<circle cx="12" cy="4.5" r="2"/><circle cx="6.5" cy="8" r="2"/><circle cx="17.5" cy="8" r="2"/><circle cx="7.5" cy="14" r="2"/><circle cx="16.5" cy="14" r="2"/><path d="M12 15v6"/>',
     content: '<path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/>',
     radio: '<rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="15" r="2.5"/><path d="M14 13h4M14 17h4M7 9l10-5"/>',
     play: '<path d="M7 4l13 8-13 8z"/>',
@@ -38,7 +37,6 @@
     pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>',
   };
@@ -52,11 +50,7 @@
   const FEATURES: Record<string, string> = {
     quran_audio: 'القرآن الكريم', quran: 'القرآن الكريم', prayer: 'مواقيت الصلاة', morning: 'أذكار الصباح', evening: 'أذكار المساء',
     hisn: 'حصن المسلم', fadail: 'فضائل الأعمال', nawawi: 'الأربعون النووية', islam: 'الدين الإسلامي',
-    library: 'مكتبة الكتب', calculator: 'الحاسبة الشرعية', tasbeeh: 'السبحة المليونية', radio: 'إذاعة القرآن',
-  };
-  const DHIKR: Record<string, string> = {
-    subhan: 'سبحان الله', hamd: 'الحمد لله', takbir: 'الله أكبر', tahlil: 'لا إله إلا الله', istighfar: 'أستغفر الله',
-    subhan_bihamdih: 'سبحان الله وبحمده', salat: 'الصلاة على النبي ﷺ', hawqala: 'لا حول ولا قوة إلا بالله',
+    library: 'مكتبة الكتب', calculator: 'الحاسبة الشرعية', tasbeeh: 'السبحة', qibla: 'القبلة', radio: 'إذاعة القرآن',
   };
 
   let CFG: { apiKey: string; projectId: string } | null = null;
@@ -164,7 +158,7 @@
   // ───────── واجهة ─────────
   const TITLES: Record<string, string> = {
     overview: 'نظرة عامة', usage: 'استخدام المميزات', crashes: 'الأعطال', notify: 'الإشعارات',
-    update: 'رسالة التحديث', tasbeeh: 'السبحة المليونية', radio: 'الإذاعات', play: 'جوجل بلاي', content: 'المحتوى',
+    update: 'رسالة التحديث', radio: 'الإذاعات', play: 'جوجل بلاي', content: 'المحتوى',
   };
   let period = 7;
   let cache: { from: string; docs: (Json & { id: string })[] } | null = null;
@@ -203,15 +197,15 @@
     `<div class="stat">${icon ? `<span class="sico">${ic(icon)}</span>` : ''}<small>${esc(label)}</small><b>${value}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
 
   async function renderOverview(el: HTMLElement) {
-    const [docs, tb] = await Promise.all([loadUsage(), getDoc('tasbeeh/global')]);
-    const s = C.summarize(docs as never);
+    const s = C.summarize((await loadUsage()) as never);
+    const [topKey, topN] = C.top(s.featDevices, 1)[0] || ['', 0];
     const cf = C.crashFreeRate(s);
     el.innerHTML = `
       <div class="stats">
         ${card('موبايلات استخدمت التطبيق', C.fmt(s.devices), `آخر ${period} يوم`, 'phone')}
         ${card('فتح المميزات', C.fmt(Object.values(s.feat).reduce((a, b) => a + b, 0)), '', 'pulse')}
         ${card('من غير أعطال', cf == null ? '—' : (cf * 100).toFixed(1) + '%', `${C.fmt(s.devicesWithErr)} موبايل حصل فيه عطل`, 'shield')}
-        ${card('تسبيحات الناس كلها', C.fmt((tb?.total as number) ?? 0), `الهدف ${C.fmt((tb?.goal as number) ?? 1000000)}`, 'tasbeeh')}
+        ${card('أكتر ميزة', topKey ? esc(FEATURES[topKey] || topKey) : '—', topKey ? `${C.fmt(topN)} موبايل فتحها` : '', 'star')}
       </div>
       <h3>أكتر المميزات استخدامًا</h3>${bars(C.top(s.featDevices, 6), FEATURES)}
       <h3>الموبايلات في كل يوم</h3>${bars(Object.entries(s.days).sort((a, b) => b[0].localeCompare(a[0])))}`;
@@ -299,34 +293,6 @@
         updateMessageEn: $<HTMLTextAreaElement>('uEn').value.trim(),
       });
       toast('اتحفظ ✓');
-    });
-  }
-
-  async function renderTasbeeh(el: HTMLElement) {
-    const tb = (await getDoc('tasbeeh/global')) || ({} as Json);
-    const by = (tb.by || {}) as Record<string, number>;
-    const total = (tb.total as number) || 0;
-    const goal = (tb.goal as number) || 1000000;
-    el.innerHTML = `
-      <div class="stats">
-        ${card('الإجمالي', C.fmt(total), '', 'tasbeeh')}
-        ${card('الهدف', C.fmt(goal), `اتختم ${C.fmt(Math.floor(total / goal))} مرة`, 'target')}
-        ${card('التقدّم في الدورة الحالية', ((total % goal) / goal * 100).toFixed(1) + '%', '', 'usage')}
-      </div>
-      <div class="bigbar" role="img" aria-label="التقدّم في الدورة الحالية"><span class="fill" data-w="${Math.round((total % goal) / goal * 100)}"></span></div>
-      <h3>كل ذكر</h3>${bars(C.top(by, 20), DHIKR)}
-      <form id="goalForm" class="form inline">
-        <label for="gVal">هدف الدورة</label><input id="gVal" type="number" min="1000" step="1000" value="${goal}" dir="ltr">
-        <button class="btn btn-green" type="submit">${ic('save')} حفظ الهدف</button>
-      </form>`;
-    $('goalForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const g = Math.floor(+$<HTMLInputElement>('gVal').value || 0);
-      if (g < 1000) return toast('الهدف لازم يبقى 1,000 أو أكتر', true);
-      await patchDoc('tasbeeh/global', { goal: g });
-      toast('اتحفظ ✓');
-      await renderTasbeeh(el);
-      applyWidths(el);
     });
   }
 
@@ -702,7 +668,7 @@
 
   const RENDER: Record<string, (el: HTMLElement) => Promise<void>> = {
     overview: renderOverview, usage: renderUsage, crashes: renderCrashes, notify: renderNotify,
-    update: renderUpdate, tasbeeh: renderTasbeeh, radio: renderRadio, play: renderPlay, content: renderContent,
+    update: renderUpdate, radio: renderRadio, play: renderPlay, content: renderContent,
   };
   let current = 'overview';
 
