@@ -15,11 +15,44 @@
   };
   const C = KashefCalc;
 
+  // أيقونات خطوط بسيطة بدل الإيموجي (شكلها واحد على كل الأجهزة). stroke = لون النص.
+  const ICONS: Record<string, string> = {
+    overview: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    usage: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    crashes: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 20v-9M8 10H4M20 10h-4M8 15H4M20 15h-4M9 6L7 3M15 6l2-3"/>',
+    notify: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    update: '<circle cx="12" cy="12" r="9"/><path d="M12 16V8M8 12l4-4 4 4"/>',
+    tasbeeh: '<circle cx="12" cy="4.5" r="2"/><circle cx="6.5" cy="8" r="2"/><circle cx="17.5" cy="8" r="2"/><circle cx="7.5" cy="14" r="2"/><circle cx="16.5" cy="14" r="2"/><path d="M12 15v6"/>',
+    content: '<path d="M4 19V5a2 2 0 0 1 2-2h14v14H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/>',
+    radio: '<rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="15" r="2.5"/><path d="M14 13h4M14 17h4M7 9l10-5"/>',
+    play: '<path d="M7 4l13 8-13 8z"/>',
+    up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+    save: '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+    pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3.5 6"/>',
+  };
+  /** نجمة التطبيق التمانية (نفس نقشة الخلفية في التطبيق) */
+  const LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l2.6 3.9 4.6-.9-.9 4.6 3.9 2.6-3.9 2.6.9 4.6-4.6-.9-2.6 3.9-2.6-3.9-4.6.9.9-4.6L1.5 12l3.9-2.6-.9-4.6 4.6.9z"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="#0F3D26" stroke-width="1.4"/></svg>';
+  /** مكان بيلمع لحد ما الأرقام توصل، بدل كلمة «بيحمّل» */
+  const SKELETON = '<div class="skel" aria-label="بيحمّل" role="status"><span></span><span></span><span></span><span class="w"></span><span class="w"></span></div>';
+  const ic = (name: string) => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
   // أسماء المميزات زي ما بتظهر في التطبيق (lib/features.dart + lib/l10n/strings.dart)
   const FEATURES: Record<string, string> = {
-    quran_audio: '📖 القرآن الكريم', prayer: '🕌 مواقيت الصلاة', morning: '☀️ أذكار الصباح', evening: '🌙 أذكار المساء',
-    hisn: '🛡️ حصن المسلم', fadail: '✨ فضائل الأعمال', nawawi: '📚 الأربعون النووية', islam: '🕋 الدين الإسلامي',
-    library: '📕 مكتبة الكتب', calculator: '🧮 الحاسبة الشرعية', tasbeeh: '📿 السبحة المليونية', radio: '📻 إذاعة القرآن',
+    quran_audio: 'القرآن الكريم', quran: 'القرآن الكريم', prayer: 'مواقيت الصلاة', morning: 'أذكار الصباح', evening: 'أذكار المساء',
+    hisn: 'حصن المسلم', fadail: 'فضائل الأعمال', nawawi: 'الأربعون النووية', islam: 'الدين الإسلامي',
+    library: 'مكتبة الكتب', calculator: 'الحاسبة الشرعية', tasbeeh: 'السبحة المليونية', radio: 'إذاعة القرآن',
   };
   const DHIKR: Record<string, string> = {
     subhan: 'سبحان الله', hamd: 'الحمد لله', takbir: 'الله أكبر', tahlil: 'لا إله إلا الله', istighfar: 'أستغفر الله',
@@ -153,7 +186,7 @@
   }
 
   function bars(list: [string, number][], names: Record<string, string> = {}) {
-    if (!list.length) return '<p class="muted">لسه مفيش بيانات في الفترة دي.</p>';
+    if (!list.length) return `<div class="empty">${ic('usage')}<p>لسه مفيش بيانات في الفترة دي.</p></div>`;
     const max = list[0][1] || 1;
     return '<div class="bars">' + list.map(([k, n]) => `
       <div class="bar"><span class="label">${esc(names[k] || k)}</span>
@@ -166,8 +199,8 @@
     root.querySelectorAll<HTMLElement>('.fill[data-w]').forEach((el) => { el.style.width = el.dataset.w + '%'; });
   }
 
-  const card = (label: string, value: string, sub = '') =>
-    `<div class="stat"><small>${esc(label)}</small><b>${value}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
+  const card = (label: string, value: string, sub = '', icon = '') =>
+    `<div class="stat">${icon ? `<span class="sico">${ic(icon)}</span>` : ''}<small>${esc(label)}</small><b>${value}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
 
   async function renderOverview(el: HTMLElement) {
     const [docs, tb] = await Promise.all([loadUsage(), getDoc('tasbeeh/global')]);
@@ -175,10 +208,10 @@
     const cf = C.crashFreeRate(s);
     el.innerHTML = `
       <div class="stats">
-        ${card('موبايلات استخدمت التطبيق', C.fmt(s.devices), `آخر ${period} يوم`)}
-        ${card('فتح المميزات', C.fmt(Object.values(s.feat).reduce((a, b) => a + b, 0)))}
-        ${card('من غير أعطال', cf == null ? '—' : (cf * 100).toFixed(1) + '%', `${C.fmt(s.devicesWithErr)} موبايل حصل فيه عطل`)}
-        ${card('تسبيحات الناس كلها', C.fmt((tb?.total as number) ?? 0), `الهدف ${C.fmt((tb?.goal as number) ?? 1000000)}`)}
+        ${card('موبايلات استخدمت التطبيق', C.fmt(s.devices), `آخر ${period} يوم`, 'phone')}
+        ${card('فتح المميزات', C.fmt(Object.values(s.feat).reduce((a, b) => a + b, 0)), '', 'pulse')}
+        ${card('من غير أعطال', cf == null ? '—' : (cf * 100).toFixed(1) + '%', `${C.fmt(s.devicesWithErr)} موبايل حصل فيه عطل`, 'shield')}
+        ${card('تسبيحات الناس كلها', C.fmt((tb?.total as number) ?? 0), `الهدف ${C.fmt((tb?.goal as number) ?? 1000000)}`, 'tasbeeh')}
       </div>
       <h3>أكتر المميزات استخدامًا</h3>${bars(C.top(s.featDevices, 6), FEATURES)}
       <h3>الموبايلات في كل يوم</h3>${bars(Object.entries(s.days).sort((a, b) => b[0].localeCompare(a[0])))}`;
@@ -207,9 +240,18 @@
       <form id="pushForm" class="form">
         <label for="pTitle">العنوان</label><input id="pTitle" maxlength="80" required>
         <label for="pBody">الرسالة</label><textarea id="pBody" maxlength="400" rows="4"></textarea>
-        <button class="btn btn-green" type="submit">ابعت لكل المستخدمين</button>
+        <p class="muted">شكل الإشعار على الموبايل:</p>
+        <div class="pushprev" aria-hidden="true"><span class="appicon">${LOGO}</span>
+          <div><small>كاشف الدرر · دلوقتي</small><b id="pvT">عنوان الإشعار</b><p id="pvB">نص الرسالة</p></div></div>
+        <button class="btn btn-green" type="submit">${ic('notify')} ابعت لكل المستخدمين</button>
       </form>
-      <h3>آخر الإشعارات</h3><div id="pushList" class="muted">…</div>`;
+      <h3>آخر الإشعارات</h3><div id="pushList">${SKELETON}</div>`;
+    const preview = () => {
+      $('pvT').textContent = $<HTMLInputElement>('pTitle').value.trim() || 'عنوان الإشعار';
+      $('pvB').textContent = $<HTMLTextAreaElement>('pBody').value.trim() || 'نص الرسالة';
+    };
+    $('pTitle').addEventListener('input', preview);
+    $('pBody').addEventListener('input', preview);
     $('pushForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const title = $<HTMLInputElement>('pTitle').value.trim();
@@ -222,6 +264,7 @@
       await fs('/pushes', { method: 'POST', body: JSON.stringify({ fields: toFields({ title, body, at: Date.now() }) }) }).catch(() => null);
       toast('اتبعت ✓');
       ($('pushForm') as HTMLFormElement).reset();
+      preview();
       loadPushes();
     });
     loadPushes();
@@ -232,7 +275,8 @@
     const list = ((r?.documents || []) as { name: string; fields?: Record<string, Json> }[]).map(fromDoc)
       .sort((a, b) => (b.at as number) - (a.at as number)).slice(0, 20);
     $('pushList').innerHTML = list.length ? list.map((p) => `<div class="item"><b>${esc(p.title)}</b><p>${esc(p.body)}</p>
-      <small>${new Date(p.at as number).toLocaleString('ar-EG')}</small></div>`).join('') : 'لسه مابعتّش إشعارات.';
+      <small>${new Date(p.at as number).toLocaleString('ar-EG')}</small></div>`).join('')
+      : `<div class="empty">${ic('notify')}<p>لسه مابعتّش إشعارات.</p></div>`;
   }
 
   async function renderUpdate(el: HTMLElement) {
@@ -244,7 +288,7 @@
         <input id="uBuild" type="number" min="0" value="${esc(s.latestBuild ?? 0)}" dir="ltr">
         <label for="uAr">الرسالة بالعربي (اختياري)</label><textarea id="uAr" rows="3" maxlength="300">${esc(s.updateMessageAr)}</textarea>
         <label for="uEn">الرسالة بالإنجليزي (اختياري)</label><textarea id="uEn" rows="3" maxlength="300" dir="ltr">${esc(s.updateMessageEn)}</textarea>
-        <button class="btn btn-green" type="submit">حفظ</button>
+        <button class="btn btn-green" type="submit">${ic('save')} حفظ</button>
         <p class="muted">0 = مفيش رسالة تحديث.</p>
       </form>`;
     $('updForm').addEventListener('submit', async (e) => {
@@ -265,14 +309,15 @@
     const goal = (tb.goal as number) || 1000000;
     el.innerHTML = `
       <div class="stats">
-        ${card('الإجمالي', C.fmt(total))}
-        ${card('الهدف', C.fmt(goal), `اتختم ${C.fmt(Math.floor(total / goal))} مرة`)}
-        ${card('التقدّم في الدورة الحالية', ((total % goal) / goal * 100).toFixed(1) + '%')}
+        ${card('الإجمالي', C.fmt(total), '', 'tasbeeh')}
+        ${card('الهدف', C.fmt(goal), `اتختم ${C.fmt(Math.floor(total / goal))} مرة`, 'target')}
+        ${card('التقدّم في الدورة الحالية', ((total % goal) / goal * 100).toFixed(1) + '%', '', 'usage')}
       </div>
+      <div class="bigbar" role="img" aria-label="التقدّم في الدورة الحالية"><span class="fill" data-w="${Math.round((total % goal) / goal * 100)}"></span></div>
       <h3>كل ذكر</h3>${bars(C.top(by, 20), DHIKR)}
       <form id="goalForm" class="form inline">
         <label for="gVal">هدف الدورة</label><input id="gVal" type="number" min="1000" step="1000" value="${goal}" dir="ltr">
-        <button class="btn btn-green" type="submit">حفظ الهدف</button>
+        <button class="btn btn-green" type="submit">${ic('save')} حفظ الهدف</button>
       </form>`;
     $('goalForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -297,10 +342,10 @@
             <input class="sAr" value="${esc(st.ar)}" placeholder="الاسم بالعربي" aria-label="الاسم بالعربي">
             <input class="sEn" value="${esc(st.en)}" placeholder="English name" dir="ltr" aria-label="English name">
             <input class="sUrl" value="${esc(st.url)}" placeholder="https://…" dir="ltr" aria-label="رابط البث">
-            <div class="row"><button type="button" class="btn up">⬆️</button><button type="button" class="btn del">🗑️ حذف</button></div>
+            <div class="row"><button type="button" class="btn small up" aria-label="لفوق" ${i === 0 ? 'disabled' : ''}>${ic('up')}</button><button type="button" class="btn small danger del">${ic('trash')} حذف</button></div>
           </div>`).join('')}</div>
-        <div class="row"><button type="button" class="btn" id="stAdd">➕ إذاعة جديدة</button>
-        <button type="button" class="btn btn-green" id="stSave">حفظ</button></div>`;
+        <div class="row"><button type="button" class="btn" id="stAdd">${ic('plus')} إذاعة جديدة</button>
+        <button type="button" class="btn btn-green" id="stSave">${ic('save')} حفظ</button></div>`;
       const read = () => {
         el.querySelectorAll<HTMLElement>('.st').forEach((row) => {
           const i = +row.dataset.i!;
@@ -328,7 +373,7 @@
   }
 
   async function renderPlay(el: HTMLElement) {
-    el.innerHTML = '<p class="muted">بيحمّل أرقام جوجل بلاي…</p>';
+    el.innerHTML = SKELETON;
     const r = await fetch('/api/athkari-play-stats', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ app: 'kashef', idToken: await token() }) });
     const d = await r.json().catch(() => ({}));
@@ -343,11 +388,11 @@
     const days = (d.days || []) as { date: string; installs: number | null }[];
     el.innerHTML = `
       <div class="stats">
-        ${card('إجمالي المستخدمين', C.fmt(t.totalUsers))}
-        ${card('الأجهزة النشطة', C.fmt(t.active))}
-        ${card('التقييم', t.rating ? (+t.rating).toFixed(2) + ' ⭐' : '—')}
-        ${card('تثبيت آخر 7 أيام', C.fmt(t.installs7), `28 يوم: ${C.fmt(t.installs28)}`)}
-        ${card('أعطال آخر 7 أيام', C.fmt(t.crashes7), `ANR: ${C.fmt(t.anrs7)}`)}
+        ${card('إجمالي المستخدمين', C.fmt(t.totalUsers), '', 'users')}
+        ${card('الأجهزة النشطة', C.fmt(t.active), '', 'phone')}
+        ${card('التقييم', t.rating ? (+t.rating).toFixed(2) + ' من 5' : '—', '', 'star')}
+        ${card('تثبيت آخر 7 أيام', C.fmt(t.installs7), `28 يوم: ${C.fmt(t.installs28)}`, 'download')}
+        ${card('أعطال آخر 7 أيام', C.fmt(t.crashes7), `ANR: ${C.fmt(t.anrs7)}`, 'crashes')}
       </div>
       <p class="muted">آخر تقرير: ${esc(t.lastDate || '—')} (جوجل بتنزّل التقارير متأخر يوم أو اتنين)</p>
       <h3>التثبيت اليومي</h3>${bars(days.slice(-30).reverse().map((x) => [x.date, x.installs ?? 0] as [string, number]))}`;
@@ -357,7 +402,7 @@
   // اللوحة بتحفظ الملف كله في content/<file> (حقل data = نفس شكل assets/data/<file>.json في التطبيق)،
   // وبتكتب وقت الحفظ في settings/app.contentVersions. التطبيق بيجيب الملف لما الرقم يتغير
   // (lib/content/content_remote.dart). رقم 0 = التطبيق يرجع للنسخة اللي جواه.
-  const BOOKS: [string, string][] = [['adhkar', '☀️ أذكار الصباح والمساء'], ['hisn', '🛡️ حصن المسلم'], ['nawawi', '📚 الأربعون النووية']];
+  const BOOKS: [string, string][] = [['adhkar', 'أذكار الصباح والمساء'], ['hisn', 'حصن المسلم'], ['nawawi', 'الأربعون النووية']];
   const RAW = 'https://raw.githubusercontent.com/waledoweida/kashef-aldurar';
   interface ContentState {
     file: string; book: EditableBook; saved: string; origin: 'panel' | 'app'; savedAt: number;
@@ -426,7 +471,7 @@
       ${f('source', 'التخريج', it.source || '', 2, 'زي «رواه مسلم»')}
       ${f('virtue', 'الفضل', it.virtue || '', 2, 'اختياري')}
       ${f('explanation', 'الشرح', it.explanation || '', 2, 'اختياري')}
-      <div class="row"><button type="submit" class="btn btn-green small">${isNew ? '➕ إضافة' : '✓ تم'}</button>
+      <div class="row"><button type="submit" class="btn btn-green small">${isNew ? `${ic('plus')} إضافة` : `${ic('check')} تم`}</button>
         <button type="button" class="btn small cancel">إلغاء</button></div>
     </form>`;
   }
@@ -454,12 +499,12 @@
 
       <div class="cgrid${book.fixed ? ' fixed' : ''}">
         <div class="secs">
-          ${book.fixed ? '' : `<input class="search" id="secQ" placeholder="🔎 دوّر في الأبواب" value="${esc(s.secQuery)}">`}
+          ${book.fixed ? '' : `<input class="search" id="secQ" placeholder="دوّر في الأبواب" value="${esc(s.secQuery)}">`}
           <ol class="seclist">${secList.map(({ x, i }) => `
             <li class="${i === s.sec ? 'on' : ''}" data-sec="${i}" ${book.fixed ? '' : 'draggable="true"'}>
               <button type="button" class="pick" data-sec="${i}">${esc(x.title || 'باب من غير اسم')}<small>${x.items.length}</small></button>
             </li>`).join('')}</ol>
-          ${book.fixed ? '' : '<button type="button" class="btn small wide" id="secAdd">➕ باب جديد</button>'}
+          ${book.fixed ? '' : `<button type="button" class="btn small wide" id="secAdd">${ic('plus')} باب جديد</button>`}
         </div>
 
         <div class="items">
@@ -467,11 +512,11 @@
           <div class="sechead">
             ${book.fixed ? `<h3>${esc(sec.title)}</h3>` : `<input id="secTitle" class="sectitle" value="${esc(sec.title)}" aria-label="اسم الباب" placeholder="اسم الباب">
             <div class="row tight">
-              <button type="button" class="btn small" id="secUp" ${s.sec === 0 ? 'disabled' : ''} aria-label="الباب لفوق">⬆️</button>
-              <button type="button" class="btn small" id="secDown" ${s.sec === book.sections.length - 1 ? 'disabled' : ''} aria-label="الباب لتحت">⬇️</button>
-              <button type="button" class="btn small danger" id="secDel">🗑️ حذف الباب</button></div>`}
+              <button type="button" class="btn small" id="secUp" ${s.sec === 0 ? 'disabled' : ''} aria-label="الباب لفوق">${ic('up')}</button>
+              <button type="button" class="btn small" id="secDown" ${s.sec === book.sections.length - 1 ? 'disabled' : ''} aria-label="الباب لتحت">${ic('down')}</button>
+              <button type="button" class="btn small danger" id="secDel">${ic('trash')} حذف الباب</button></div>`}
           </div>
-          <input class="search" id="itemQ" placeholder="🔎 دوّر في الأذكار" value="${esc(s.query)}">
+          <input class="search" id="itemQ" placeholder="دوّر في الأذكار" value="${esc(s.query)}">
           <ol class="ilist">${items.map(({ it, i }) => s.editing === it.id ? `<li class="ic editing">${itemForm(it, false)}</li>` : `
             <li class="ic" data-i="${i}" ${q ? '' : 'draggable="true"'}>
               <span class="handle" aria-hidden="true" title="اسحب لإعادة الترتيب">⋮⋮</span>
@@ -483,26 +528,26 @@
                   ${it.source ? `<small>${esc(it.source.length > 90 ? it.source.slice(0, 90) + '…' : it.source)}</small>` : '<small class="warn">من غير تخريج</small>'}</div>
               </div>
               <div class="acts">
-                <button type="button" class="btn small edit" data-i="${i}">✏️ تعديل</button>
-                <button type="button" class="btn small up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="لفوق">⬆️</button>
-                <button type="button" class="btn small down" data-i="${i}" ${i === sec.items.length - 1 ? 'disabled' : ''} aria-label="لتحت">⬇️</button>
+                <button type="button" class="btn small edit" data-i="${i}">${ic('edit')} تعديل</button>
+                <button type="button" class="btn small up" data-i="${i}" ${i === 0 ? 'disabled' : ''} aria-label="لفوق">${ic('up')}</button>
+                <button type="button" class="btn small down" data-i="${i}" ${i === sec.items.length - 1 ? 'disabled' : ''} aria-label="لتحت">${ic('down')}</button>
                 ${other ? `<button type="button" class="btn small copy" data-i="${i}">نسخ لـ${esc(other.title.replace(/^\S+\s/, ''))}</button>` : ''}
-                <button type="button" class="btn small danger del" data-i="${i}">🗑️</button>
+                <button type="button" class="btn small danger del" data-i="${i}" aria-label="حذف">${ic('trash')}</button>
               </div>
             </li>`).join('')}
             ${s.editing === '__new' ? `<li class="ic editing">${itemForm({ id: '__new', text: '' }, true)}</li>` : ''}
           </ol>
           ${q && !items.length ? '<p class="muted">مفيش نتايج.</p>' : ''}
-          ${s.editing === '__new' ? '' : '<button type="button" class="btn wide" id="itemAdd">➕ ذكر جديد في الباب ده</button>'}` : '<p class="muted">الكتاب فاضي. ابدأ بباب جديد.</p>'}
+          ${s.editing === '__new' ? '' : `<button type="button" class="btn wide" id="itemAdd">${ic('plus')} ذكر جديد في الباب ده</button>`}` : '<p class="muted">الكتاب فاضي. ابدأ بباب جديد.</p>'}
         </div>
       </div>
 
       <div class="savebar${changed ? ' on' : ''}">
         <span>${changed ? '● عندك تعديلات لسه ماتحفظتش' : 'كل التعديلات محفوظة'}</span>
         <div class="row tight">
-          ${s.origin === 'panel' ? '<button type="button" class="btn small ghost" id="cReset">↩️ رجّع نسخة التطبيق</button>' : ''}
+          ${s.origin === 'panel' ? `<button type="button" class="btn small ghost" id="cReset">${ic('undo')} رجّع نسخة التطبيق</button>` : ''}
           <button type="button" class="btn small" id="cUndo" ${changed ? '' : 'disabled'}>تراجع</button>
-          <button type="button" class="btn btn-green" id="cSave" ${changed ? '' : 'disabled'}>💾 حفظ ونشر للتطبيق</button>
+          <button type="button" class="btn btn-green" id="cSave" ${changed ? '' : 'disabled'}>${ic('save')} حفظ ونشر للتطبيق</button>
         </div>
       </div>`;
 
@@ -521,7 +566,7 @@
     el.querySelectorAll<HTMLButtonElement>('[data-book]').forEach((b) => b.addEventListener('click', async () => {
       if (b.dataset.book === s.file) return;
       if (dirty() && !confirm('عندك تعديلات ماتحفظتش في الكتاب ده. تسيبها؟')) return;
-      el.innerHTML = '<p class="muted">بيحمّل…</p>';
+      el.innerHTML = SKELETON;
       try { await loadBook(b.dataset.book!); } catch (e) { toast((e as Error).message, true); }
       redraw();
     }));
@@ -669,14 +714,20 @@
     $('title').textContent = TITLES[current];
     $('periodBox').hidden = !['overview', 'usage', 'crashes'].includes(current);
     const el = $('content');
-    el.innerHTML = '<p class="muted">بيحمّل…</p>';
+    el.innerHTML = SKELETON;
     try {
       await RENDER[current](el);
       applyWidths(el);
     } catch (e) {
       el.innerHTML = `<div class="note bad">حصلت مشكلة: ${esc((e as Error).message)}</div>`;
     }
-    $('side').classList.remove('open');
+    setMenu(false);
+  }
+
+  function setMenu(open: boolean) {
+    $('side').classList.toggle('open', open);
+    $('scrim').hidden = !open;
+    $('menuBtn').setAttribute('aria-expanded', String(open));
   }
 
   function showLogin() {
@@ -692,6 +743,10 @@
   }
 
   async function start() {
+    document.querySelectorAll<HTMLButtonElement>('#nav button').forEach((b) => b.insertAdjacentHTML('afterbegin', ic(b.dataset.tab!)));
+    document.querySelectorAll<HTMLElement>('.logo').forEach((l) => { l.innerHTML = LOGO; });
+    $('menuBtn').innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+    $('refreshBtn').innerHTML = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>';
     if (!KASHEF_FIREBASE.projectId || !KASHEF_FIREBASE.apiKey) {
       $('setupView').hidden = false;
       return;
@@ -708,7 +763,9 @@
       }
     });
     document.querySelectorAll<HTMLButtonElement>('#nav button').forEach((b) => b.addEventListener('click', () => show(b.dataset.tab!)));
-    $('menuBtn').addEventListener('click', () => $('side').classList.toggle('open'));
+    $('menuBtn').addEventListener('click', () => setMenu(!$('side').classList.contains('open')));
+    $('scrim').addEventListener('click', () => setMenu(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
     $('logout').addEventListener('click', () => { session = null; store.set('kashef_refresh', null); showLogin(); });
     $('refreshBtn').addEventListener('click', async () => {
       if (current === 'content') { if (dirty() && !confirm('عندك تعديلات ماتحفظتش. تسيبها؟')) return; cs = null; }
