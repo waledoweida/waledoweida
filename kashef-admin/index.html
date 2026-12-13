@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Cairo:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="/kashef-admin/admin.css?v=3">
+<link rel="stylesheet" href="/kashef-admin/admin.css?v=4">
 </head>
 <body>
 
@@ -41,21 +41,24 @@
   <aside class="side" id="side" aria-label="قائمة اللوحة">
     <div class="brand"><span class="logo small" aria-hidden="true">✦</span><div><b>كاشف الدرر</b><small>لوحة التحكم</small></div></div>
     <nav id="nav" aria-label="أقسام اللوحة">
-      <button type="button" data-tab="overview" class="on">📊 نظرة عامة</button>
-      <button type="button" data-tab="usage">📈 استخدام المميزات</button>
-      <button type="button" data-tab="crashes">🐞 الأعطال</button>
-      <button type="button" data-tab="notify">🔔 الإشعارات</button>
-      <button type="button" data-tab="update">⬆️ رسالة التحديث</button>
-      <button type="button" data-tab="tasbeeh">📿 السبحة المليونية</button>
-      <button type="button" data-tab="content">📖 المحتوى</button>
-      <button type="button" data-tab="radio">📻 الإذاعات</button>
-      <button type="button" data-tab="play">▶️ جوجل بلاي</button>
+      <p class="navgroup">الأرقام</p>
+      <button type="button" data-tab="overview" class="on">نظرة عامة</button>
+      <button type="button" data-tab="usage">استخدام المميزات</button>
+      <button type="button" data-tab="crashes">الأعطال</button>
+      <button type="button" data-tab="play">جوجل بلاي</button>
+      <p class="navgroup">إدارة التطبيق</p>
+      <button type="button" data-tab="content">المحتوى</button>
+      <button type="button" data-tab="notify">الإشعارات</button>
+      <button type="button" data-tab="update">رسالة التحديث</button>
+      <button type="button" data-tab="tasbeeh">السبحة المليونية</button>
+      <button type="button" data-tab="radio">الإذاعات</button>
     </nav>
     <div class="who"><small id="who"></small><button type="button" class="btn btn-ghost-dark small" id="logout">خروج</button></div>
   </aside>
+  <div id="scrim" class="scrim" hidden></div>
   <main class="main">
     <header class="top">
-      <button type="button" class="btn btn-ghost menu" id="menuBtn" aria-label="القائمة">☰</button>
+      <button type="button" class="btn btn-ghost menu" id="menuBtn" aria-label="القائمة" aria-controls="side" aria-expanded="false">☰</button>
       <h2 id="title">نظرة عامة</h2>
       <div class="tools">
         <label id="periodBox" class="period"><span class="visually-hidden">الفترة</span>
@@ -77,6 +80,6 @@
 
 <script src="/kashef-admin/config.js?v=3"></script>
 <script src="/kashef-admin/calc.js?v=4"></script>
-<script src="/kashef-admin/admin.js?v=3"></script>
+<script src="/kashef-admin/admin.js?v=4"></script>
 </body>
 </html>
