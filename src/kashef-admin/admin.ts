@@ -50,7 +50,7 @@
   const FEATURES: Record<string, string> = {
     quran_audio: 'القرآن الكريم', quran: 'القرآن الكريم', prayer: 'مواقيت الصلاة', morning: 'أذكار الصباح', evening: 'أذكار المساء',
     hisn: 'حصن المسلم', fadail: 'فضائل الأعمال', nawawi: 'الأربعون النووية', islam: 'الدين الإسلامي',
-    library: 'مكتبة الكتب', calculator: 'الحاسبة الشرعية', tasbeeh: 'السبحة', qibla: 'القبلة', radio: 'إذاعة القرآن',
+    library: 'مكتبة الكتب', calculator: 'الحاسبة الشرعية', tasbeeh: 'السبحة', salawat: 'مليونية الصلاة على النبي', qibla: 'القبلة', radio: 'إذاعة القرآن',
   };
 
   let CFG: { apiKey: string; projectId: string } | null = null;
