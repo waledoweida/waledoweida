@@ -233,7 +233,12 @@
     playersErr = '';
     try {
       const rows = await runQuery({ from: [{ collectionId: 'pl' }], orderBy: [{ field: { fieldPath: 'p' }, direction: 'DESCENDING' }], limit: 100 }, false);
-      players = rows.filter((r) => r.document).map((r) => Object.assign({ id: r.document.name.split('/').pop() }, docObj(r.document)));
+      const wk = Math.floor((Date.now() / 1000 / 86400 - 4) / 7); // نفس حساب الأسبوع في اللعبة
+      players = rows.filter((r) => r.document).map((r) => {
+        const d = Object.assign({ id: r.document.name.split('/').pop(), u: Date.parse(r.document.updateTime || '') || 0 }, docObj(r.document));
+        d.now = d.w === wk; if (!d.now) d.p = 0;
+        return d;
+      }).sort((a, b) => (b.p - a.p) || (b.u - a.u));
       try {
         const c = await fsFetch(DOCS() + ':runAggregationQuery', { method: 'POST', body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'pl' }] }, aggregations: [{ alias: 'n', count: {} }] } }) }, false);
         playersCount = +(((c || [])[0] || {}).result || {}).aggregateFields.n.integerValue;
@@ -243,16 +248,16 @@
   }
   V.players = () => {
     if (players == null) { loadPlayers(); return '<div class="card"><div class="skel"></div></div>'; }
-    const wins = players.reduce((x, p) => x + (+p.w || 0), 0);
+    const active = players.filter((p) => p.now);
     return `<div class="kpis">
-        <div class="kpi"><small>لاعبين في الساحة</small><b class="g">${playersCount != null && !isNaN(playersCount) ? playersCount : players.length}</b></div>
-        <div class="kpi"><small>أعلى نقط</small><b class="y">${players[0] ? players[0].p : 0}</b></div>
-        <div class="kpi"><small>مكسب أونلاين (أول 100)</small><b>${wins}</b></div>
+        <div class="kpi"><small>كل لاعبين الساحة</small><b class="g">${playersCount != null && !isNaN(playersCount) ? playersCount : players.length}</b></div>
+        <div class="kpi"><small>لعبوا الأسبوع ده (من أول 100)</small><b>${active.length}</b></div>
+        <div class="kpi"><small>أعلى نقط الأسبوع ده</small><b class="y">${active[0] ? active[0].p : 0}</b></div>
       </div>
-      <div class="card mt"><h2>الترتيب العام</h2><p class="d">أعلى 100 لاعب بالنقط. البيانات بتيجي من اللعبة نفسها، ومحدش يقدر يزوّد نقطه أكتر من 150 في المرة.</p>
+      <div class="card mt"><h2>ترتيب الساحة</h2><p class="d">النقط بتتصفّر كل أسبوع. البيانات بتيجي من اللعبة نفسها، واللعبة مش بتبعت أكتر من 150 نقطة في الماتش.</p>
       ${playersErr ? `<div class="warn">⚠ ${h(playersErr)}</div>` : ''}
-      ${players.length ? `<div class="scroll"><table><tr><th>#</th><th>اللاعب</th><th>النادي</th><th>التقييم</th><th>الدرجة</th><th>النقط</th><th>مكسب</th><th>آخر ظهور</th></tr>
-      ${players.map((p, i) => `<tr><td>${i + 1}</td><td><b>${h(p.n)}</b><small class="mu"> ${h(p.c)}</small></td><td>${h(p.cl)}</td><td>${h(p.o)}</td><td>${h(DIVS[p.dv] || '-')}</td><td><b>${h(p.p)}</b></td><td>${h(p.w)}</td><td>${h(fmt(p.u))}</td></tr>`).join('')}</table></div>` : '<p class="d">لسه مفيش لاعبين في الساحة.</p>'}
+      ${players.length ? `<div class="scroll"><table><tr><th>#</th><th>اللاعب</th><th>النادي</th><th>التقييم</th><th>الدرجة</th><th>نقط الأسبوع</th><th>أهداف المسيرة</th><th>آخر ظهور</th></tr>
+      ${players.map((p, i) => `<tr><td>${i + 1}</td><td><b>${h(p.n)}</b><small class="mu"> ${h(p.c)}</small></td><td>${h(p.cl)}</td><td>${h(p.o)}</td><td>${h(DIVS[p.dv] || '-')}</td><td><b>${h(p.p)}</b></td><td>${h(p.g || 0)}</td><td>${h(fmt(p.u))}</td></tr>`).join('')}</table></div>` : '<p class="d">لسه مفيش لاعبين في الساحة.</p>'}
       <div class="row"><button class="btn" data-act="reloadPlayers">↻ تحديث</button></div></div>`;
   };
 
@@ -273,11 +278,8 @@
       ${num('ads.limits.retry', '🔁 إعادة التمرين', '', { min: 0, max: 10 })}
     </div>${warnBox()}</div>`;
 
-  V.versus = () => `<div class="card"><h2>العب مع صاحبك</h2><p class="d">ماتش بين اتنين: على نفس الموبايل، أو قريب على نفس الواي فاي، أو أونلاين بكود أوضة.</p>
-      <div class="grid">${tog('versus.enabled', 'القسم ظاهر في اللعبة')}${tog('versus.online', 'الأونلاين بكود شغال')}</div></div>
-    <div class="card"><h2>سيرفر الأونلاين</h2><p class="d">الأونلاين بيوصّل الموبايلين ببعض مباشرة، والسيرفر بيعرّفهم على بعض أول ما يدخلوا بالكود (Firestore بتاع اللعبة).</p>
-      <div class="info">من غير سيرفر TURN، بعض شبكات الموبايل ممكن ما توصلش ببعض أونلاين. لو اللاعيبة اشتكوا، ضيف سيرفر TURN هنا.</div>
-      <div class="grid">${txt('net.signalUrl', 'رابط Realtime Database (اختياري)', '', true)}${txt('net.turnUrl', 'سيرفر TURN (اختياري)', 'زي turn:turn.example.com:3478', true)}${txt('net.turnUser', 'اسم المستخدم', '', true)}${txt('net.turnPass', 'كلمة سر TURN', '', true)}</div></div>`;
+  V.versus = () => `<div class="card"><h2>العب مع صاحبك</h2><p class="d">ماتش بين موبايلين: قريبين على نفس الواي فاي، أو أونلاين بكود أوضة. لو قفلت القسم، الزرار بيختفي من الشاشة الرئيسية للعبة.</p>
+      <div class="grid">${tog('versus.enabled', 'القسم ظاهر في اللعبة')}${tog('versus.online', 'الأونلاين بكود شغال')}</div></div>`;
 
   V.boards = () => `<div class="card"><h2>يافطات الملعب</h2><p class="d">شريط الإعلانات المنوّر اللي بيلف حوالين الملعب في كل ماتش. اكتب كلام أو حط رابط صورة (https، أقل من 2 ميجا، وأحسن مقاس عرضه 4 أضعاف طوله). الصورة بتتحمل مرة وتتحفظ على الموبايل، فبتظهر من الماتش اللي بعده.</p>
       <div class="grid">${rng('boardSpeed', 'سرعة حركة الشريط', '0 = واقف', 0, 3, 0.1)}</div></div>
