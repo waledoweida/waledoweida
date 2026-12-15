@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لوحة تحكم أسطورة الملاعب</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b16">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&amp;display=swap">
+<link rel="stylesheet" href="/ostora-admin/admin.css?v=1">
+</head>
+<body>
+
+<div id="setupView" class="login" hidden>
+  <svg class="shield" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 L38 7 L36 28 Q33 39 20 45 Q7 39 4 28 L2 7 Z" fill="#e2a906"/><path d="M20 4 L35 9 L33 27 Q30 36 20 41 Z" fill="#ffd84a"/><circle cx="20" cy="20" r="8" fill="#fff"/><path d="M20 15 l3 2.2 -1.2 3.6 h-3.6 L17 17.2z" fill="#0b1f3a"/></svg>
+  <h1>لوحة تحكم <span>أسطورة الملاعب</span></h1>
+  <p>خطوة واحدة أول مرة: اربط اللوحة بمشروع Firebase بتاع اللعبة.</p>
+  <ol>
+    <li>افتح Firebase Console، مشروع <b dir="ltr">ostoret-almalaeb</b>.</li>
+    <li>من الترس ← Project settings ← General، انسخ <b dir="ltr">Web API Key</b>.</li>
+    <li>الصقه هنا. بيتحفظ على المتصفح ده بس.</li>
+  </ol>
+  <form id="setupForm">
+    <label for="webKey">Web API Key</label>
+    <input id="webKey" type="text" required autocomplete="off" spellcheck="false" dir="ltr">
+    <div class="err" id="setupErr" role="alert"></div>
+    <button class="btn primary wide" type="submit">ربط</button>
+  </form>
+</div>
+
+<div id="loginView" class="login" hidden>
+  <svg class="shield" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 L38 7 L36 28 Q33 39 20 45 Q7 39 4 28 L2 7 Z" fill="#e2a906"/><path d="M20 4 L35 9 L33 27 Q30 36 20 41 Z" fill="#ffd84a"/><circle cx="20" cy="20" r="8" fill="#fff"/><path d="M20 15 l3 2.2 -1.2 3.6 h-3.6 L17 17.2z" fill="#0b1f3a"/></svg>
+  <h1>لوحة تحكم <span>أسطورة الملاعب</span></h1>
+  <p>ادخل بإيميل الأدمن</p>
+  <form id="loginForm">
+    <label for="email">الإيميل</label>
+    <input id="email" type="email" required autocomplete="username" dir="ltr">
+    <label for="password">الباسورد</label>
+    <input id="password" type="password" required autocomplete="current-password" dir="ltr">
+    <div class="err" id="loginErr" role="alert"></div>
+    <button class="btn primary wide" type="submit">دخول</button>
+    <div class="links">
+      <button type="button" class="linkbtn" id="resetBtn">أول مرة أو نسيت الباسورد؟</button>
+      <button type="button" class="linkbtn" id="signupBtn">اعمل حساب بالإيميل ده</button>
+    </div>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <aside>
+    <div class="brand">
+      <svg class="shield" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 L38 7 L36 28 Q33 39 20 45 Q7 39 4 28 L2 7 Z" fill="#e2a906"/><path d="M20 4 L35 9 L33 27 Q30 36 20 41 Z" fill="#ffd84a"/><circle cx="20" cy="20" r="8" fill="#fff"/><path d="M20 15 l3 2.2 -1.2 3.6 h-3.6 L17 17.2z" fill="#0b1f3a"/></svg>
+      <b>أسطورة الملاعب<small>لوحة التحكم</small></b>
+    </div>
+    <nav id="nav" aria-label="أقسام اللوحة"></nav>
+    <div class="who"><span id="who"></span></div>
+  </aside>
+  <main>
+    <header class="top">
+      <h1 id="title">نظرة عامة</h1>
+      <span class="sp"></span>
+      <span id="state" class="pill ok">كله منشور</span>
+      <button type="button" class="btn sm" id="undo">تراجع</button>
+      <button type="button" class="btn primary" id="publishTop">🚀 نشر</button>
+      <button type="button" class="btn sm" id="logoutTop">خروج</button>
+    </header>
+    <section id="view" aria-live="polite"></section>
+  </main>
+</div>
+
+<script src="/ostora-admin/defaults.js?v=1"></script>
+<script src="/ostora-admin/admin.js?v=1"></script>
+</body>
+</html>

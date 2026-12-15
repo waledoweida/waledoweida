@@ -24,6 +24,9 @@ FILES = {  # published file: readable source
     "mushaf-admin/config.js": ".build/mushaf-admin/config.js",
     "mushaf-admin/calc.js": ".build/mushaf-admin/calc.js",
     "mushaf-admin/admin.js": ".build/mushaf-admin/admin.js",
+    # لوحة أسطورة الملاعب (اللعبة): جافاسكريبت عادي
+    "ostora-admin/defaults.js": "src/ostora-admin/defaults.js",
+    "ostora-admin/admin.js": "src/ostora-admin/admin.js",
 }
 TSC = os.path.join(ROOT, "node_modules", "typescript", "bin", "tsc")
 TERSER = os.path.join(ROOT, "node_modules", "terser", "bin", "terser")
