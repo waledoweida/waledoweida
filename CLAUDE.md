@@ -30,7 +30,7 @@ changes these paths.
   with no comments, so the browser's F12 shows nothing of how the site works. Never edit the minified files.
 - Services counter: `content/site.json` `counter` (base + start). The build writes `api/_lib/counter-start.ts`;
   `api/counter.ts` works out the live number on the server (`api/_lib/counter.ts`) and the page only fetches the result.
-- `404.html`, `robots.txt`, `sitemap.xml`, icons, `og.png`, `profile.jpg`, `avatar.jpg`
+- `404.html`, `robots.txt`, `sitemap.xml`, `app-ads.txt` (AdMob seller line for the Ostora game; Google Play lists this site as its developer website), icons, `og.png`, `profile.jpg`, `avatar.jpg`
 - Photos: `python3 tools/make_photos.py PHOTO --hero X1,Y1,X2,Y2 --face X1,Y1,X2,Y2` makes the hero photo, the avatar,
   the round photo in `og.png` and all the icons from one portrait; then bump the `?v=` of `og.png` and the icons.
 - Home pages carry a Content-Security-Policy meta; keep styles out of inline `style=""` attributes.
