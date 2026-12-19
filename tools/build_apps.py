@@ -498,7 +498,7 @@ def build():
 
 
 # hand-written app pages that are not in content/apps.json (never pruned)
-HAND_WRITTEN = {"video-downloader", "ostora"}
+HAND_WRITTEN = {"video-downloader", "ostora", "kashef"}
 
 
 def prune():
