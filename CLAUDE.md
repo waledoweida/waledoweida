@@ -94,6 +94,7 @@ changes these paths.
 - Its page `apps/video-downloader/` is hand-written (not in `content/apps.json`); `build_apps.HAND_WRITTEN` keeps it from being pruned.
 - `apps/ostora/privacy/` is the hand-written privacy policy of the Ostoret Almalaeb game (needed by Google Play); `HAND_WRITTEN` keeps it too.
 - `apps/kashef/privacy/` is the hand-written privacy policy of the Kashef Al-Durar app (needed by Google Play); `HAND_WRITTEN` keeps it too.
+- `apps/halba/privacy/` is the hand-written privacy policy of the Halbat Al-Abtal fighting game (needed by Google Play); `HAND_WRITTEN` keeps it too.
 
 ## Checks
 
