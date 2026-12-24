@@ -63,7 +63,10 @@
   // ───────── Firestore REST ─────────
   const enc = v => typeof v === "number"
     ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
-    : typeof v === "boolean" ? { booleanValue: v } : { stringValue: String(v ?? "") };
+    : typeof v === "boolean" ? { booleanValue: v }
+    : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
+    : v && typeof v === "object" ? { mapValue: { fields: toFields(v) } }
+    : { stringValue: String(v ?? "") };
   const dec = f => {
     if (!f) return null;
     if (f.integerValue !== undefined) return +f.integerValue;
@@ -149,7 +152,10 @@
 
   // ───────── البيانات ─────────
   const DEFAULTS = { bannerEnabled: false, bannerTitle: "", bannerText: "", dailyText: "", dailyReference: "", dedicationMinutes: 1, dedicationSeconds: 0,
-    latestBuild: 0, updateMessage: "", updateUrl: "", updateForce: false, bannerImageV: 0 };
+    latestBuild: 0, storeBuilds: {}, updateMessage: "", updateUrl: "", updateForce: false, bannerImageV: 0 };
+  // متاجر أذكاري غير جوجل بلاي (lib/store.dart في التطبيق): كل متجر ليه رقم آخر نسخة نزلت عليه
+  const STORES = [["huawei", "هواوي AppGallery"], ["xiaomi", "شاومي GetApps"], ["palm", "Palm Store (إنفينكس/تكنو)"], ["apk", "الموقع ومواقع APK"]];
+  const STORE_NAMES = { play: "جوجل بلاي", other: "مكان تاني (الموقع / مشاركة)", ...Object.fromEntries(STORES) };
   let settings = { ...DEFAULTS }, categories = [], adhkar = [], dedications = [], campOverrides = {}, bannerImage = "", currentCat = null;
 
   async function loadSettings() {
@@ -344,7 +350,7 @@
       ? Object.entries(hours).map(([k, n]) => `<div class="urow"><span>${hourLabel(k)}</span><span class="vbar"><i style="width:${Math.round(n * 100 / topH)}%"></i></span><span>${n}</span></div>`).join("")
       : `<span class="hint">لسه مفيش بيانات</span>`;
     bars("aLife", a.lifePaths, k => k);
-    bars("aSrc", a.sources, k => k === "play" ? "جوجل بلاي" : "مكان تاني (الموقع / مشاركة)");
+    bars("aSrc", a.sources, k => STORE_NAMES[k] || k);
     bars("aBrand", a.brands, k => k);
     bars("aAndroid", a.android, k => "أندرويد " + (ANDROID[k] || k));
     bars("aVer", a.versions, k => "نسخة " + k);
@@ -905,6 +911,8 @@
     $("updateMessage").value = settings.updateMessage || "";
     $("updateUrl").value = settings.updateUrl || "";
     $("updateForce").checked = !!settings.updateForce;
+    const sb = settings.storeBuilds && typeof settings.storeBuilds === "object" ? settings.storeBuilds : {};
+    for (const [id] of STORES) $("sb_" + id).value = String(parseInt(sb[id]) || 0);
     renderUpdatePreview();
   }
   function renderUpdatePreview() {
@@ -921,7 +929,13 @@
     if (url && !/^https:\/\//i.test(url)) return toast("الرابط لازم يبدأ بـ https://");
     const raw = $("latestBuild").value.trim();
     if (raw && !/^\d+$/.test(raw)) return toast("اكتب رقم البناء بس (رقم صحيح زي 18)، مش رقم الإصدار 1.6.0");
-    try { await saveSettings({ latestBuild: Math.max(0, parseInt($("latestBuild").value) || 0), updateMessage: $("updateMessage").value.trim(), updateUrl: url, updateForce: $("updateForce").checked }); } catch (e) { fail(e); }
+    const storeBuilds = {};
+    for (const [id, name] of STORES) {
+      const v = $("sb_" + id).value.trim();
+      if (v && !/^\d+$/.test(v)) return toast("رقم البناء لـ " + name + " لازم يكون رقم صحيح");
+      storeBuilds[id] = Math.max(0, parseInt(v) || 0);
+    }
+    try { await saveSettings({ latestBuild: Math.max(0, parseInt($("latestBuild").value) || 0), storeBuilds, updateMessage: $("updateMessage").value.trim(), updateUrl: url, updateForce: $("updateForce").checked }); } catch (e) { fail(e); }
   };
 
   // ───────── معاينة الموبايل ─────────
