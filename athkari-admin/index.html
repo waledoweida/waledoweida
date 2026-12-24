@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Cairo:wght@400;600;700;800&amp;display=swap">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 
@@ -351,9 +351,20 @@
         <div class="card">
           <h2>⬆️ إعلان نسخة جديدة</h2>
           <p class="hint">لما تنزل نسخة جديدة، اكتب رقم البناء بتاعها، وأي موبايل عليه نسخة أقدم هيظهرله «تحديث جديد متاح» أول ما يفتح التطبيق.</p>
-          <label for="latestBuild">رقم آخر بناء — رقم صحيح، مش رقم الإصدار (0 = إيقاف التنبيه)</label>
+          <label for="latestBuild">رقم آخر بناء على جوجل بلاي — رقم صحيح، مش رقم الإصدار (0 = إيقاف التنبيه)</label>
           <input id="latestBuild" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="18" dir="ltr">
           <p class="hint">النسخة 1.6.0 رقم بنائها <b>18</b>.</p>
+          <p class="hint">المتاجر التانية: اكتب رقم البناء لكل متجر <b>بعد ما النسخة تتقبل وتنزل عليه</b> (0 = مانقولش لمستخدميه يحدّثوا).</p>
+          <div class="store-builds">
+            <label for="sb_huawei">هواوي AppGallery</label>
+            <input id="sb_huawei" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" dir="ltr">
+            <label for="sb_xiaomi">شاومي GetApps</label>
+            <input id="sb_xiaomi" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" dir="ltr">
+            <label for="sb_palm">Palm Store (إنفينكس/تكنو)</label>
+            <input id="sb_palm" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" dir="ltr">
+            <label for="sb_apk">الموقع ومواقع APK</label>
+            <input id="sb_apk" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" dir="ltr">
+          </div>
           <label for="updateMessage">رسالة التحديث (اختياري)</label>
           <textarea id="updateMessage" class="plain" rows="3" maxlength="300" placeholder="نسخة جديدة فيها مميزات وتحسينات 🌿"></textarea>
           <label for="updateUrl">رابط التحديث (اختياري)</label>
@@ -385,6 +396,6 @@
 <script src="adhkar-data.js?v=5"></script>
 <script src="asma-data.js?v=1"></script>
 <script src="analytics-calc.js?v=2"></script>
-<script src="admin.js?v=9"></script>
+<script src="admin.js?v=10"></script>
 </body>
 </html>

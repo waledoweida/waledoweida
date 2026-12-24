@@ -235,3 +235,4 @@ nav button.on{background:var(--gold);color:var(--green)}
 .tablewrap{overflow-x:auto}
 .gp-table{width:100%;border-collapse:collapse;font-size:14px}
 .gp-table th,.gp-table td{padding:6px 8px;border-bottom:1px solid rgba(127,127,127,.2);text-align:center;white-space:nowrap}
+.store-builds{display:grid;grid-template-columns:1fr 110px;gap:6px 12px;align-items:center;margin:6px 0 12px}.store-builds label{margin:0}
